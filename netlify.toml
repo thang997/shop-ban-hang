@@ -1,0 +1,4 @@
+# Netlify tự nhận Next.js. Vùng chạy function chọn trong
+# Site configuration > Build & deploy > Functions region (chọn Singapore).
+[build]
+  command = "npm run build:deploy"

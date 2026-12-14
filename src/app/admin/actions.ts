@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { slugify } from "@/lib/format";
 import { isOrderStatus } from "@/lib/order-status";
 import { changeOrderStatus, OrderError } from "@/lib/orders";
+import { uploadImage, UploadError } from "@/lib/storage";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const int = (form: FormData, key: string) => {
@@ -132,6 +133,34 @@ export async function toggleProduct(form: FormData) {
   await db.product.update({ where: { id }, data: { isActive: !product.isActive } });
   updateTag("products");
   redirect("/admin/san-pham");
+}
+
+export async function updateProductImage(form: FormData) {
+  await requireAdmin();
+  await db.product.update({
+    where: { id: text(form, "id") },
+    data: { imageUrl: text(form, "imageUrl") || null },
+  });
+  updateTag("products");
+  redirect("/admin/san-pham");
+}
+
+// ---------- Ảnh ----------
+
+/** Gọi từ ô chọn ảnh (client); trả kết quả thay vì redirect */
+export async function uploadProductImage(
+  form: FormData,
+): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  await requireAdmin();
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Chưa chọn ảnh" };
+  try {
+    return { ok: true, url: await uploadImage(file) };
+  } catch (err) {
+    if (err instanceof UploadError) return { ok: false, error: err.message };
+    console.error("[upload]", err);
+    return { ok: false, error: "Không tải được ảnh lên, kiểm tra cấu hình R2" };
+  }
 }
 
 // ---------- Kho ----------

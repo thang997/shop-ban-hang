@@ -32,6 +32,11 @@ npm run dev
 
 Không có Docker: `npx prisma dev` tạo nhanh 1 Postgres tạm trên máy, chép `DATABASE_URL` nó in ra vào `.env`.
 
+## Deploy
+
+Giai đoạn thử nghiệm (0đ): **Neon** (database) + **Cloudflare R2** (ảnh) + **Vercel Hobby** hoặc **Netlify**.
+Hướng dẫn từng bước: [DEPLOY.md](DEPLOY.md).
+
 ## Cấu trúc
 
 ```
@@ -43,7 +48,7 @@ src/
 │   ├── admin/actions.ts   server actions của admin
 │   └── api/orders/        nhận đơn COD
 ├── components/            form đặt hàng, Meta Pixel
-├── lib/                   database, đơn hàng, trạng thái, CAPI, đăng nhập
+├── lib/                   database, đơn hàng, trạng thái, CAPI, đăng nhập, lưu ảnh (S3/R2)
 └── proxy.ts               chặn /admin chưa đăng nhập, map admin.<domain>
 prisma/
 ├── schema.prisma          sản phẩm, gói bán, kho, khách, đơn, lịch sử
