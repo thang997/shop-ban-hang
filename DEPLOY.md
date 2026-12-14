@@ -16,6 +16,13 @@ Tổng thời gian: khoảng 30 phút.
 
 ## 1. Database: Neon
 
+**Cách nhanh nhất (đang dùng Vercel):** vào project trên Vercel → tab **Storage** →
+**Create Database** → chọn **Neon** → Region **Singapore** → **Connect** vào project
+(tích cả Production và Preview). Neon tự gắn `DATABASE_URL` và `DATABASE_URL_UNPOOLED`
+vào project, **không cần khai `DIRECT_URL`**. Bỏ qua các bước dưới.
+
+**Hoặc tự tạo trên trang Neon:**
+
 1. Đăng ký tại https://neon.com (đăng nhập bằng GitHub cho nhanh).
 2. **Create project**:
    - Name: `shop-ban-hang`
