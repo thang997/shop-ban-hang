@@ -196,7 +196,9 @@ export async function uploadProductImage(
 export async function importStock(form: FormData) {
   await requireAdmin();
   const productId = text(form, "productId");
-  const quantity = int(form, "quantity");
+  // "xuat" = xuất bớt (hỏng, tặng, kiểm kê thiếu); mặc định nhập thêm. Vẫn nhận số âm như cũ.
+  const raw = int(form, "quantity");
+  const quantity = text(form, "kieu") === "xuat" ? -Math.abs(raw) : raw;
   if (!productId || quantity === 0) redirect("/admin/kho?loi=Chọn sản phẩm và nhập số lượng");
   const unitCost = int(form, "unitCost") || null;
 

@@ -80,14 +80,52 @@ body {
   .input {
     @apply w-full rounded-2xl border-2 border-ink/15 bg-white px-4 py-3 text-base text-ink outline-none transition-colors placeholder:text-ink-soft/80 focus:border-cobalt;
   }
+  /* ---------- Bộ điều khiển trong admin ---------- */
   .admin-input {
-    @apply w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-500;
+    @apply block h-11 w-full rounded-xl border border-ink/15 bg-white px-3.5 text-[15px] text-ink shadow-[0_1px_0_rgb(22_32_74/0.04)] transition-[border-color,box-shadow] outline-none placeholder:text-ink-soft/60 hover:border-ink/30 focus:border-cobalt focus:ring-4 focus:ring-cobalt/12 disabled:cursor-not-allowed disabled:bg-paper disabled:text-ink-soft;
+  }
+  textarea.admin-input {
+    @apply h-auto min-h-24 py-2.5 leading-relaxed;
+  }
+  select.admin-input {
+    @apply cursor-pointer appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%234a5378%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E");
+    background-position: right 0.85rem center;
+  }
+  /* nhãn + ô nhập + gợi ý */
+  .field {
+    @apply flex flex-col gap-1.5 text-sm font-medium text-ink;
+  }
+  .field-hint {
+    @apply text-xs font-normal text-ink-soft;
   }
   .btn {
-    @apply inline-flex items-center justify-center rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-cobalt px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-cobalt-deep focus-visible:ring-4 focus-visible:ring-cobalt/25 focus-visible:outline-none disabled:opacity-50;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-50;
+    @apply inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-ink/15 bg-white px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-ink/30 hover:bg-paper focus-visible:ring-4 focus-visible:ring-cobalt/20 focus-visible:outline-none disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply h-8 rounded-lg px-3 text-xs;
+  }
+  .panel {
+    @apply rounded-2xl bg-white p-4 ring-1 ring-ink/6 sm:p-5;
+  }
+  /* bảng dữ liệu */
+  .data-table {
+    @apply w-full text-sm;
+  }
+  .data-table thead {
+    @apply border-b border-ink/8 text-left text-xs text-ink-soft;
+  }
+  .data-table th {
+    @apply px-4 py-3 font-medium whitespace-nowrap;
+  }
+  .data-table td {
+    @apply px-4 py-3 align-middle;
+  }
+  .data-table tbody tr {
+    @apply border-t border-ink/6 first:border-t-0 hover:bg-paper/60;
   }
   /* viền khâu nét đứt như nhãn dệt trên quần áo */
   .stitch {

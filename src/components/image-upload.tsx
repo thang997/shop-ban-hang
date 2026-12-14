@@ -1,5 +1,6 @@
 "use client";
 
+import { ImagePlus, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { uploadProductImage } from "@/app/admin/actions";
 
@@ -23,7 +24,7 @@ async function compress(file: File): Promise<Blob> {
  * Ô chọn ảnh: tải lên R2 ngay khi chọn, rồi ghi URL vào input ẩn `name`
  * để form cha (server action) lưu cùng sản phẩm.
  */
-export function ImageUpload({ name, defaultValue = "" }: { name: string; defaultValue?: string }) {
+export function ImageUpload({ name, defaultValue = "", compact }: { name: string; defaultValue?: string; compact?: boolean }) {
   const [url, setUrl] = useState(defaultValue);
   const [status, setStatus] = useState<"idle" | "uploading" | "error">("idle");
   const [error, setError] = useState("");
@@ -48,35 +49,42 @@ export function ImageUpload({ name, defaultValue = "" }: { name: string; default
     }
   }
 
+  const box = compact ? "size-16" : "size-28";
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex items-center gap-3">
       <input type="hidden" name={name} value={url} />
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" className="h-20 w-20 rounded-md border object-cover" />
-      ) : (
-        <div className="flex h-20 w-20 items-center justify-center rounded-md border border-dashed text-xs text-zinc-400">
-          Chưa có ảnh
+      <label
+        className={`${box} relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-ink/15 bg-paper text-ink-soft transition-colors hover:border-cobalt hover:text-cobalt has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-cobalt/20`}
+      >
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt="Ảnh sản phẩm" className="absolute inset-0 size-full object-cover" />
+        ) : status === "uploading" ? (
+          <Loader2 aria-hidden className="size-6 animate-spin" />
+        ) : (
+          <ImagePlus aria-hidden className="size-6" strokeWidth={1.75} />
+        )}
+        <span className="sr-only">{url ? "Đổi ảnh" : "Chọn ảnh"}</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={onChange}
+          disabled={status === "uploading"}
+          className="sr-only"
+        />
+      </label>
+      {!compact && (
+        <div className="space-y-1 text-sm">
+          <p className="font-medium">{status === "uploading" ? "Đang tải ảnh..." : url ? "Bấm vào ảnh để đổi" : "Bấm để chọn ảnh"}</p>
+          <p className="text-xs text-ink-soft">JPG, PNG hoặc WEBP. Ảnh tự thu nhỏ trước khi tải lên.</p>
+          {url && (
+            <button type="button" onClick={() => setUrl("")} className="text-xs font-medium text-tomato hover:underline">
+              Bỏ ảnh
+            </button>
+          )}
         </div>
       )}
-      <div className="space-y-1">
-        <label className="btn-outline cursor-pointer">
-          {status === "uploading" ? "Đang tải..." : url ? "Đổi ảnh" : "Chọn ảnh"}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={onChange}
-            disabled={status === "uploading"}
-            className="hidden"
-          />
-        </label>
-        {url && (
-          <button type="button" onClick={() => setUrl("")} className="block text-xs text-zinc-500 underline">
-            Bỏ ảnh
-          </button>
-        )}
-        {status === "error" && <p className="text-xs text-rose-600">{error}</p>}
-      </div>
+      {status === "error" && <p className="text-xs text-tomato">{error}</p>}
     </div>
   );
 }
