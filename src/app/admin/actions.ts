@@ -47,18 +47,31 @@ export async function logout() {
 
 // ---------- Đơn hàng ----------
 
+/** Chỉ cho quay lại trang trong /admin (chặn chuyển hướng ra ngoài) */
+function safeBack(path: string) {
+  return /^\/admin(\/|\?|$)/.test(path) && !path.startsWith("//") ? path : null;
+}
+
+function withParam(path: string, key: string, value: string) {
+  const url = new URL(path, "http://x");
+  url.searchParams.set(key, value);
+  return url.pathname + url.search;
+}
+
 export async function updateOrderStatus(form: FormData) {
   await requireAdmin();
   const id = text(form, "id");
   const to = text(form, "to");
   if (!isOrderStatus(to)) throw new Error("Trạng thái không hợp lệ");
+  // nút xử lý nhanh ở danh sách / trang Hôm nay gửi kèm "back" để quay lại đúng trang
+  const back = safeBack(text(form, "back")) ?? `/admin/don-hang/${id}`;
   try {
     await changeOrderStatus(id, to, text(form, "note") || undefined);
   } catch (err) {
-    if (err instanceof OrderError) redirect(`/admin/don-hang/${id}?loi=${encodeURIComponent(err.message)}`);
+    if (err instanceof OrderError) redirect(withParam(back, "loi", err.message));
     throw err;
   }
-  redirect(`/admin/don-hang/${id}`);
+  redirect(back);
 }
 
 export async function updateShipping(form: FormData) {

@@ -1,187 +1,204 @@
+import { ArrowRight, PackageOpen, PhoneCall, Truck } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { OrderCard } from "@/components/admin/order-card";
 import { OrderStatus } from "@/generated/prisma/enums";
 import { requireAdmin } from "@/lib/admin-guard";
+import { orderCardInclude, waitedFor } from "@/lib/admin-orders";
 import { db } from "@/lib/db";
-import { formatVnd } from "@/lib/format";
-import { ALL_STATUSES, STATUS_COLOR, STATUS_LABEL } from "@/lib/order-status";
+import { compactVnd, getLowStock, getSummary, LOW_STOCK } from "@/lib/report";
 
-const RANGES = [7, 30, 90];
-const DONE = [OrderStatus.DELIVERED, OrderStatus.PAID] as OrderStatus[];
-
-export default function DashboardPage({ searchParams }: PageProps<"/admin">) {
+export default function TodayPage({ searchParams }: PageProps<"/admin">) {
   return (
-    <Suspense fallback={<p className="text-zinc-500">Đang tải số liệu...</p>}>
-      <Dashboard searchParams={searchParams} />
+    <Suspense fallback={<p className="text-ink-soft">Đang tải việc hôm nay...</p>}>
+      <Today searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
-  await requireAdmin();
-  const { ngay } = await searchParams;
-  const days = RANGES.includes(Number(ngay)) ? Number(ngay) : 30;
-  const since = daysAgo(days);
-  const where = { createdAt: { gte: since } };
+const nowMs = () => Date.now();
 
-  const [byStatus, byCampaign, doneOrders, stock, products] = await Promise.all([
-    db.order.groupBy({ by: ["status"], where, _count: true, _sum: { codAmount: true } }),
-    db.order.groupBy({
-      by: ["utmSource", "utmCampaign", "status"],
-      where,
-      _count: true,
-      _sum: { codAmount: true },
+async function Today({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
+  await requireAdmin();
+  const { loi } = await searchParams;
+  const now = nowMs();
+
+  const [toCall, toShip, newCount, toShipCount, lowStock, week] = await Promise.all([
+    db.order.findMany({
+      where: { status: OrderStatus.NEW },
+      orderBy: { createdAt: "asc" }, // cũ nhất lên trước
+      take: 30,
+      include: orderCardInclude,
     }),
     db.order.findMany({
-      where: { ...where, status: { in: [...DONE, OrderStatus.RETURNED] } },
-      select: { status: true, shippingFee: true, items: { select: { quantity: true, unitCost: true } } },
+      where: { status: OrderStatus.CONFIRMED },
+      orderBy: { confirmedAt: "asc" },
+      take: 10,
+      include: orderCardInclude,
     }),
-    db.stockMove.groupBy({ by: ["productId"], _sum: { quantity: true } }),
-    db.product.findMany({ where: { isActive: true }, select: { id: true, name: true } }),
+    db.order.count({ where: { status: OrderStatus.NEW } }),
+    db.order.count({ where: { status: OrderStatus.CONFIRMED } }),
+    getLowStock(),
+    getSummary(7),
   ]);
 
-  const count = (s: OrderStatus) => byStatus.find((r) => r.status === s)?._count ?? 0;
-  const total = byStatus.reduce((n, r) => n + r._count, 0);
-  const done = DONE.reduce((n, s) => n + count(s), 0);
-  const returned = count(OrderStatus.RETURNED);
-  const revenue = byStatus
-    .filter((r) => DONE.includes(r.status))
-    .reduce((n, r) => n + (r._sum.codAmount ?? 0), 0);
-  const costOfGoods = doneOrders
-    .filter((o) => DONE.includes(o.status))
-    .reduce((n, o) => n + o.items.reduce((m, i) => m + i.quantity * i.unitCost, 0), 0);
-  const shippingCost = doneOrders.reduce((n, o) => n + o.shippingFee, 0); // gồm cả phí ship đơn hoàn
-  const returnRate = done + returned > 0 ? returned / (done + returned) : 0;
-
-  // gom theo chiến dịch quảng cáo
-  const campaigns = new Map<string, { source: string; campaign: string; orders: number; done: number; returned: number; revenue: number }>();
-  for (const row of byCampaign) {
-    const key = `${row.utmSource ?? ""}|${row.utmCampaign ?? ""}`;
-    const c = campaigns.get(key) ?? {
-      source: row.utmSource ?? "(không rõ)",
-      campaign: row.utmCampaign ?? "(không rõ)",
-      orders: 0,
-      done: 0,
-      returned: 0,
-      revenue: 0,
-    };
-    c.orders += row._count;
-    if (DONE.includes(row.status)) {
-      c.done += row._count;
-      c.revenue += row._sum.codAmount ?? 0;
-    }
-    if (row.status === OrderStatus.RETURNED) c.returned += row._count;
-    campaigns.set(key, c);
-  }
-
-  const stockOf = (id: string) => stock.find((s) => s.productId === id)?._sum.quantity ?? 0;
-  const lowStock = products.filter((p) => stockOf(p.id) < 10);
+  const today = new Intl.DateTimeFormat("vi-VN", {
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(now);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Tổng quan {days} ngày</h1>
-        <div className="flex gap-2">
-          {RANGES.map((d) => (
-            <Link key={d} href={`/admin?ngay=${d}`} className={d === days ? "btn" : "btn-outline"}>
-              {d} ngày
-            </Link>
-          ))}
-        </div>
+    <div className="mx-auto max-w-5xl space-y-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="font-display text-3xl leading-none font-bold">Hôm nay</h1>
+        <p className="text-sm text-ink-soft first-letter:uppercase">{today}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Tổng đơn" value={String(total)} />
-        <Stat label="Giao thành công" value={String(done)} />
-        <Stat label="Tỉ lệ hoàn" value={`${(returnRate * 100).toFixed(1)}%`} warn={returnRate > 0.2} />
-        <Stat label="Doanh thu thực (đã giao)" value={formatVnd(revenue)} />
-        <Stat label="Giá vốn" value={formatVnd(costOfGoods)} />
-        <Stat label="Phí ship" value={formatVnd(shippingCost)} />
-        <Stat
-          label="Lãi gộp (chưa trừ quảng cáo)"
-          value={formatVnd(revenue - costOfGoods - shippingCost)}
+      {typeof loi === "string" && <p className="rounded-xl bg-tomato/10 px-4 py-3 text-sm font-medium text-tomato">{loi}</p>}
+
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <Queue
+          href="/admin/don-hang?trang-thai=NEW"
+          icon={PhoneCall}
+          label="Đơn mới chờ gọi"
+          value={newCount}
+          hint={toCall[0] ? `cũ nhất ${waitedFor(toCall[0].createdAt, now)}` : "đã gọi hết"}
+          urgent={newCount > 0}
         />
-        <Stat label="Chờ xác nhận" value={String(count(OrderStatus.NEW))} warn={count(OrderStatus.NEW) > 0} />
+        <Queue
+          href="/admin/don-hang?trang-thai=CONFIRMED"
+          icon={Truck}
+          label="Chờ gửi hàng"
+          value={toShipCount}
+          hint="đã xác nhận"
+        />
+        <Queue
+          href="/admin/kho"
+          icon={PackageOpen}
+          label="Sắp hết hàng"
+          value={lowStock.length}
+          hint={`dưới ${LOW_STOCK} cái`}
+          warn={lowStock.length > 0}
+        />
       </div>
 
-      <section>
-        <h2 className="mb-3 font-semibold">Đơn theo trạng thái</h2>
-        <div className="flex flex-wrap gap-2">
-          {ALL_STATUSES.map((s) => (
-            <Link key={s} href={`/admin/don-hang?trang-thai=${s}`} className={`rounded-full px-3 py-1 text-sm ${STATUS_COLOR[s]}`}>
-              {STATUS_LABEL[s]}: <b>{count(s)}</b>
-            </Link>
-          ))}
-        </div>
+      <section aria-labelledby="goi-xac-nhan">
+        <SectionHead id="goi-xac-nhan" title="Gọi xác nhận" note="Đơn cũ nhất ở trên cùng" />
+        {toCall.length === 0 ? (
+          <Empty>Không còn đơn nào chờ gọi. Đơn mới từ landing sẽ hiện ở đây.</Empty>
+        ) : (
+          <div className="grid gap-3 lg:grid-cols-2">
+            {toCall.map((o) => (
+              <OrderCard key={o.id} order={o} back="/admin" now={now} />
+            ))}
+          </div>
+        )}
       </section>
 
-      <section>
-        <h2 className="mb-3 font-semibold">Hiệu quả theo nguồn / chiến dịch (UTM)</h2>
-        <div className="overflow-x-auto rounded-lg border bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-zinc-50 text-left">
-              <tr>
-                <th className="p-3">Nguồn</th>
-                <th className="p-3">Chiến dịch</th>
-                <th className="p-3 text-right">Đơn</th>
-                <th className="p-3 text-right">Giao thành công</th>
-                <th className="p-3 text-right">Hoàn</th>
-                <th className="p-3 text-right">Doanh thu thực</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...campaigns.values()]
-                .sort((a, b) => b.revenue - a.revenue)
-                .map((c) => (
-                  <tr key={`${c.source}|${c.campaign}`} className="border-t">
-                    <td className="p-3">{c.source}</td>
-                    <td className="p-3">{c.campaign}</td>
-                    <td className="p-3 text-right">{c.orders}</td>
-                    <td className="p-3 text-right">{c.done}</td>
-                    <td className="p-3 text-right">{c.returned}</td>
-                    <td className="p-3 text-right">{formatVnd(c.revenue)}</td>
-                  </tr>
-                ))}
-              {campaigns.size === 0 && (
-                <tr>
-                  <td colSpan={6} className="p-3 text-center text-zinc-500">
-                    Chưa có đơn
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-2 text-xs text-zinc-500">
-          Giai đoạn 2: tự lấy chi phí quảng cáo từ Meta để tính chi phí / đơn và ROAS thật.
-        </p>
-      </section>
+      {toShip.length > 0 && (
+        <section aria-labelledby="cho-gui">
+          <SectionHead
+            id="cho-gui"
+            title="Chờ gửi hàng"
+            note="Tạo vận đơn rồi bấm Đã gửi hàng (trừ kho tự động)"
+            more={toShipCount > toShip.length ? { href: "/admin/don-hang?trang-thai=CONFIRMED", label: `Xem cả ${toShipCount} đơn` } : undefined}
+          />
+          <div className="grid gap-3 lg:grid-cols-2">
+            {toShip.map((o) => (
+              <OrderCard key={o.id} order={o} back="/admin" now={now} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {lowStock.length > 0 && (
-        <section className="rounded-lg border border-amber-300 bg-amber-50 p-4">
-          <h2 className="mb-2 font-semibold">⚠ Sắp hết hàng (dưới 10)</h2>
-          <ul className="text-sm">
+        <section aria-labelledby="sap-het">
+          <SectionHead id="sap-het" title="Sắp hết hàng" more={{ href: "/admin/kho", label: "Nhập kho" }} />
+          <ul className="divide-y divide-ink/8 rounded-2xl bg-white">
             {lowStock.map((p) => (
-              <li key={p.id}>
-                {p.name}: còn <b>{stockOf(p.id)}</b>
+              <li key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
+                {p.name}
+                <span className={`font-semibold tabular-nums ${p.stock <= 0 ? "text-tomato" : "text-ink"}`}>
+                  {p.stock <= 0 ? "Hết hàng" : `còn ${p.stock}`}
+                </span>
               </li>
             ))}
           </ul>
         </section>
       )}
+
+      <Link
+        href="/admin/bao-cao"
+        className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-2xl border border-ink/10 px-4 py-3 text-sm text-ink-soft hover:border-cobalt/40"
+      >
+        <span className="font-medium text-ink">7 ngày qua</span>
+        <span>
+          Doanh thu <b className="font-semibold text-ink tabular-nums">{compactVnd(week.revenue)}</b>
+        </span>
+        <span>
+          Hoàn <b className="font-semibold text-ink tabular-nums">{Math.round(week.returnRate * 100)}%</b>
+        </span>
+        <span>
+          Lãi gộp <b className="font-semibold text-ink tabular-nums">{compactVnd(week.grossProfit)}</b>
+        </span>
+        <span className="ml-auto flex items-center gap-1 text-cobalt">
+          Báo cáo <ArrowRight aria-hidden className="size-4" />
+        </span>
+      </Link>
     </div>
   );
 }
 
-function Stat({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
+function Queue({
+  href,
+  icon: Icon,
+  label,
+  value,
+  hint,
+  urgent,
+  warn,
+}: {
+  href: string;
+  icon: typeof PhoneCall;
+  label: string;
+  value: number;
+  hint: string;
+  urgent?: boolean;
+  warn?: boolean;
+}) {
   return (
-    <div className={`rounded-lg border bg-white p-4 ${warn ? "border-amber-400" : ""}`}>
-      <p className="text-sm text-zinc-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
+    <Link
+      href={href}
+      className={`rounded-2xl p-3 transition-colors sm:p-4 ${
+        urgent ? "bg-cobalt text-white hover:bg-cobalt-deep" : "bg-white text-ink hover:bg-sun-soft"
+      }`}
+    >
+      <Icon aria-hidden className={`size-5 ${urgent ? "text-sun" : warn ? "text-tomato" : "text-cobalt"}`} strokeWidth={1.75} />
+      <p className={`mt-2 text-xs leading-tight sm:text-sm ${urgent ? "text-white/85" : "text-ink-soft"}`}>{label}</p>
+      <p className={`font-display text-3xl leading-tight font-bold tabular-nums ${warn && !urgent ? "text-tomato" : ""}`}>{value}</p>
+      <p className={`text-[11px] leading-tight sm:text-xs ${urgent ? "text-white/75" : "text-ink-soft"}`}>{hint}</p>
+    </Link>
+  );
+}
+
+function SectionHead({ id, title, note, more }: { id: string; title: string; note?: string; more?: { href: string; label: string } }) {
+  return (
+    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h2 id={id} className="font-display text-xl font-bold">
+        {title}
+        {note && <span className="ml-2 font-sans text-sm font-normal text-ink-soft">{note}</span>}
+      </h2>
+      {more && (
+        <Link href={more.href} className="text-sm font-medium text-cobalt hover:underline">
+          {more.label}
+        </Link>
+      )}
     </div>
   );
 }
 
-function daysAgo(days: number) {
-  return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="rounded-2xl border-2 border-dashed border-ink/12 px-4 py-6 text-center text-sm text-ink-soft">{children}</p>;
 }

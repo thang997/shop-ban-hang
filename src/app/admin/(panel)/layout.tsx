@@ -1,36 +1,42 @@
-import Link from "next/link";
+import { LogOut, Shirt } from "lucide-react";
 import { logout } from "@/app/admin/actions";
+import { BottomNav, SideNav } from "@/components/admin/admin-nav";
 
-const NAV = [
-  { href: "/admin", label: "Tổng quan" },
-  { href: "/admin/don-hang", label: "Đơn hàng" },
-  { href: "/admin/san-pham", label: "Sản phẩm" },
-  { href: "/admin/kho", label: "Kho" },
-];
+const shopName = process.env.NEXT_PUBLIC_SHOP_NAME || "Cửa hàng";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 md:flex-row">
-      <aside className="border-b bg-white md:w-56 md:border-b-0 md:border-r">
-        <div className="px-4 py-4 text-lg font-bold">Quản trị</div>
-        <nav className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap rounded-md px-3 py-2 text-sm hover:bg-zinc-100"
-            >
-              {item.label}
-            </Link>
-          ))}
-          <form action={logout} className="md:mt-4">
-            <button className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-500 hover:bg-zinc-100">
-              Đăng xuất
+    <div className="flex min-h-screen bg-paper text-ink">
+      <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col bg-cobalt-deep py-5 md:flex">
+        <p className="mb-6 flex items-center gap-2 px-6 font-display text-xl leading-none font-bold text-white">
+          <Shirt aria-hidden className="size-5 fill-sun text-sun" strokeWidth={1.75} />
+          {shopName}
+        </p>
+        <SideNav />
+        <form action={logout} className="mt-auto px-3">
+          <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/60 hover:bg-white/10 hover:text-white">
+            <LogOut aria-hidden className="size-[18px]" strokeWidth={1.75} />
+            Đăng xuất
+          </button>
+        </form>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* đầu trang trên điện thoại */}
+        <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-ink/10 bg-paper/95 px-4 backdrop-blur-sm md:hidden">
+          <span className="flex items-center gap-2 font-display text-lg font-bold text-cobalt">
+            <Shirt aria-hidden className="size-5 fill-sun" strokeWidth={1.75} />
+            {shopName}
+          </span>
+          <form action={logout}>
+            <button aria-label="Đăng xuất" className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-white">
+              <LogOut aria-hidden className="size-[18px]" strokeWidth={1.75} />
             </button>
           </form>
-        </nav>
-      </aside>
-      <main className="flex-1 p-4 md:p-8">{children}</main>
+        </header>
+        <main className="flex-1 px-4 pt-5 pb-24 md:px-8 md:pt-8 md:pb-10">{children}</main>
+      </div>
+      <BottomNav />
     </div>
   );
 }
