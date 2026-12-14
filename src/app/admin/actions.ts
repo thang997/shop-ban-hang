@@ -1,0 +1,160 @@
+"use server";
+
+import { createHash, timingSafeEqual } from "node:crypto";
+import { updateTag } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/admin-guard";
+import { createSessionToken, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { slugify } from "@/lib/format";
+import { isOrderStatus } from "@/lib/order-status";
+import { changeOrderStatus, OrderError } from "@/lib/orders";
+
+const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+const int = (form: FormData, key: string) => {
+  const n = Number(text(form, key).replace(/[.,\s]/g, ""));
+  return Number.isFinite(n) ? Math.round(n) : 0;
+};
+
+// ---------- Đăng nhập ----------
+
+const hash = (v: string) => createHash("sha256").update(v).digest();
+
+export async function login(form: FormData) {
+  const expected = process.env.ADMIN_PASSWORD;
+  const given = text(form, "password");
+  if (!expected || !timingSafeEqual(hash(given), hash(expected))) {
+    redirect("/admin/login?loi=1");
+  }
+  const store = await cookies();
+  store.set(SESSION_COOKIE, await createSessionToken(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_MAX_AGE,
+  });
+  redirect("/admin");
+}
+
+export async function logout() {
+  const store = await cookies();
+  store.delete(SESSION_COOKIE);
+  redirect("/admin/login");
+}
+
+// ---------- Đơn hàng ----------
+
+export async function updateOrderStatus(form: FormData) {
+  await requireAdmin();
+  const id = text(form, "id");
+  const to = text(form, "to");
+  if (!isOrderStatus(to)) throw new Error("Trạng thái không hợp lệ");
+  try {
+    await changeOrderStatus(id, to, text(form, "note") || undefined);
+  } catch (err) {
+    if (err instanceof OrderError) redirect(`/admin/don-hang/${id}?loi=${encodeURIComponent(err.message)}`);
+    throw err;
+  }
+  redirect(`/admin/don-hang/${id}`);
+}
+
+export async function updateShipping(form: FormData) {
+  await requireAdmin();
+  const id = text(form, "id");
+  await db.order.update({
+    where: { id },
+    data: {
+      carrier: text(form, "carrier") || null,
+      trackingNo: text(form, "trackingNo") || null,
+      shippingFee: int(form, "shippingFee"),
+      note: text(form, "note") || null,
+    },
+  });
+  redirect(`/admin/don-hang/${id}`);
+}
+
+export async function toggleBlacklist(form: FormData) {
+  await requireAdmin();
+  const customerId = text(form, "customerId");
+  const customer = await db.customer.findUniqueOrThrow({ where: { id: customerId } });
+  await db.customer.update({ where: { id: customerId }, data: { isBlacklist: !customer.isBlacklist } });
+  redirect(`/admin/don-hang/${text(form, "orderId")}`);
+}
+
+// ---------- Sản phẩm ----------
+
+/**
+ * Gói bán nhập mỗi dòng 1 gói: "Tên gói | số lượng | giá"
+ * ví dụ:  1 hộp | 1 | 299000
+ *         Combo 2 hộp | 2 | 549000
+ */
+function parsePackages(raw: string) {
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.split("|").map((s) => s.trim()))
+    .filter((parts) => parts.length === 3 && parts[0])
+    .map(([label, qty, price], i) => ({
+      label,
+      quantity: Math.max(1, Number(qty) || 1),
+      price: Number(price.replace(/[.,\s]/g, "")) || 0,
+      sortOrder: i,
+    }))
+    .filter((p) => p.price > 0);
+}
+
+export async function createProduct(form: FormData) {
+  await requireAdmin();
+  const name = text(form, "name");
+  if (!name) redirect("/admin/san-pham?loi=Thiếu tên sản phẩm");
+  const packages = parsePackages(text(form, "packages"));
+  if (packages.length === 0) redirect("/admin/san-pham?loi=Cần ít nhất 1 gói bán hợp lệ");
+
+  await db.product.create({
+    data: {
+      name,
+      slug: slugify(text(form, "slug") || name),
+      description: text(form, "description") || null,
+      imageUrl: text(form, "imageUrl") || null,
+      costPrice: int(form, "costPrice"),
+      packages: { create: packages },
+    },
+  });
+  updateTag("products");
+  redirect("/admin/san-pham");
+}
+
+export async function toggleProduct(form: FormData) {
+  await requireAdmin();
+  const id = text(form, "id");
+  const product = await db.product.findUniqueOrThrow({ where: { id } });
+  await db.product.update({ where: { id }, data: { isActive: !product.isActive } });
+  updateTag("products");
+  redirect("/admin/san-pham");
+}
+
+// ---------- Kho ----------
+
+export async function importStock(form: FormData) {
+  await requireAdmin();
+  const productId = text(form, "productId");
+  const quantity = int(form, "quantity");
+  if (!productId || quantity === 0) redirect("/admin/kho?loi=Chọn sản phẩm và nhập số lượng");
+  const unitCost = int(form, "unitCost") || null;
+
+  await db.$transaction([
+    db.stockMove.create({
+      data: {
+        productId,
+        quantity,
+        unitCost,
+        reason: quantity > 0 ? "IMPORT" : "ADJUST",
+        note: text(form, "note") || null,
+      },
+    }),
+    // cập nhật giá vốn mới nhất để tính lợi nhuận
+    ...(unitCost ? [db.product.update({ where: { id: productId }, data: { costPrice: unitCost } })] : []),
+  ]);
+  redirect("/admin/kho");
+}

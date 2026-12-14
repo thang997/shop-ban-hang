@@ -1,0 +1,165 @@
+// Schema MVP: sản phẩm, kho, khách hàng, đơn COD, nguồn quảng cáo (UTM).
+// Tạo bảng: npx prisma migrate dev --name init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Trạng thái đơn COD — xương sống của dashboard, kho và thuế
+enum OrderStatus {
+  NEW        // khách vừa đặt, chờ gọi xác nhận
+  CONFIRMED  // đã xác nhận, chờ tạo vận đơn
+  SHIPPING   // đang giao
+  DELIVERED  // giao thành công (shipper đã thu tiền)
+  PAID       // tiền COD đã về tài khoản (đã đối soát)
+  RETURNED   // hoàn hàng
+  CANCELLED  // khách hủy / đơn rác
+}
+
+enum OrderChannel {
+  LANDING    // form COD trên landing
+  MESSENGER
+  INSTAGRAM
+  PHONE
+  OTHER
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique // dùng cho URL landing: /sp/[slug]
+  name        String
+  description String?
+  imageUrl    String?
+  costPrice   Int      @default(0) // giá vốn (VND)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  packages    ProductPackage[]
+  stockMoves  StockMove[]
+  orderItems  OrderItem[]
+}
+
+/// Gói bán trên landing, ví dụ "1 hộp 299k", "2 hộp 549k"
+model ProductPackage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label     String
+  quantity  Int     @default(1) // số sản phẩm trừ kho
+  price     Int     // giá bán (VND)
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+/// Nhập / xuất / hoàn kho. Tồn kho = tổng quantity.
+model StockMove {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int      // + nhập/hoàn, - xuất
+  unitCost  Int?     // giá vốn khi nhập
+  reason    String   // IMPORT | SHIP | RETURN | ADJUST
+  orderId   String?
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  phone       String   @unique
+  name        String
+  address     String?
+  isBlacklist Boolean  @default(false) // khách bom hàng
+  note        String?
+  createdAt   DateTime @default(now())
+
+  orders Order[]
+}
+
+model Order {
+  id          String       @id @default(cuid())
+  code        String       @unique // mã đơn hiển thị, ví dụ DH241214001
+  customerId  String
+  customer    Customer     @relation(fields: [customerId], references: [id])
+  status      OrderStatus  @default(NEW)
+  channel     OrderChannel @default(LANDING)
+
+  // thông tin giao hàng (chụp lại tại thời điểm đặt)
+  shipName    String
+  shipPhone   String
+  shipAddress String
+  note        String?
+
+  subtotal    Int // tổng tiền hàng
+  shippingFee Int @default(0) // phí ship shop trả
+  codAmount   Int // số tiền shipper thu
+
+  // vận chuyển
+  carrier     String? // GHN | GHTK | VTP ...
+  trackingNo  String?
+
+  // nguồn quảng cáo
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  utmContent  String?
+  utmTerm     String?
+  fbclid      String?
+  fbc         String? // cookie _fbc cho Conversions API
+  fbp         String? // cookie _fbp cho Conversions API
+  clientIp    String?
+  userAgent   String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  confirmedAt DateTime?
+  deliveredAt DateTime?
+  paidAt      DateTime?
+
+  items   OrderItem[]
+  history OrderStatusLog[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([utmCampaign])
+}
+
+model OrderItem {
+  id        String          @id @default(cuid())
+  orderId   String
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product         @relation(fields: [productId], references: [id])
+  packageId String?
+  package   ProductPackage? @relation(fields: [packageId], references: [id])
+  label     String
+  quantity  Int // số sản phẩm thực
+  price     Int // giá gói tại thời điểm đặt
+  unitCost  Int @default(0) // giá vốn tại thời điểm đặt
+
+  @@index([orderId])
+}
+
+model OrderStatusLog {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  from      OrderStatus?
+  to        OrderStatus
+  note      String?
+  createdAt DateTime    @default(now())
+
+  @@index([orderId])
+}
