@@ -1,27 +1,84 @@
 @import "tailwindcss";
 
+/*
+ * Màu "bút sáp" cho landing quần áo trẻ em:
+ * cobalt phủ mảng lớn, vàng nắng làm nền nhấn, đỏ cà chua cho giá.
+ */
 :root {
   --background: #ffffff;
-  --foreground: #18181b;
-  --brand: #e11d48;
+  --foreground: #16204a;
+  --brand: #2346d9;
+  --cobalt: #2346d9;
+  --cobalt-deep: #1a33a8;
+  --sun: #ffc83d;
+  --sun-soft: #fff1c4;
+  --tomato: #d93a1e;
+  --paper: #f3f6ff;
+  --ink: #16204a;
+  --ink-soft: #4a5378;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-deep: var(--cobalt-deep);
+  --color-sun: var(--sun);
+  --color-sun-soft: var(--sun-soft);
+  --color-tomato: var(--tomato);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
   --font-sans: var(--font-sans-vn), system-ui, sans-serif;
+  --font-display: var(--font-display-vn), var(--font-sans-vn), system-ui, sans-serif;
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-tag-swing: tag-swing 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  /* thẻ treo giá đung đưa nhẹ một lần khi trang mở rồi đứng yên */
+  @keyframes tag-swing {
+    0% {
+      transform: rotate(-14deg);
+    }
+    45% {
+      transform: rotate(2deg);
+    }
+    100% {
+      transform: rotate(-5deg);
+    }
+  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  caret-color: var(--cobalt);
+}
+
+::selection {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-tag-swing {
+    animation: none;
+  }
 }
 
 @layer components {
   .input {
-    @apply w-full rounded-lg border border-zinc-300 px-4 py-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-rose-200;
+    @apply w-full rounded-2xl border-2 border-ink/15 bg-white px-4 py-3 text-base text-ink outline-none transition-colors placeholder:text-ink-soft/80 focus:border-cobalt;
   }
   .admin-input {
     @apply w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-500;
@@ -31,5 +88,18 @@ body {
   }
   .btn-outline {
     @apply inline-flex items-center justify-center rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-50;
+  }
+  /* viền khâu nét đứt như nhãn dệt trên quần áo */
+  .stitch {
+    @apply relative;
+  }
+  .stitch::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1.5px dashed currentColor;
+    border-radius: inherit;
+    opacity: 0.45;
+    pointer-events: none;
   }
 }

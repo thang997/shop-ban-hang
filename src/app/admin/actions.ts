@@ -91,15 +91,26 @@ export async function toggleBlacklist(form: FormData) {
  * ví dụ:  1 hộp | 1 | 299000
  *         Combo 2 hộp | 2 | 549000
  */
+const toVnd = (s: string) => Number(s.replace(/[.,\s]/g, "")) || 0;
+
+/** Mỗi dòng 1 ý, bỏ dòng trống */
+const lines = (raw: string) =>
+  raw
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
 function parsePackages(raw: string) {
   return raw
     .split(/\r?\n/)
     .map((line) => line.split("|").map((s) => s.trim()))
-    .filter((parts) => parts.length === 3 && parts[0])
-    .map(([label, qty, price], i) => ({
+    .filter((parts) => (parts.length === 3 || parts.length === 4) && parts[0])
+    .map(([label, qty, price, compareAt], i) => ({
       label,
       quantity: Math.max(1, Number(qty) || 1),
-      price: Number(price.replace(/[.,\s]/g, "")) || 0,
+      price: toVnd(price),
+      // cột 4 (tuỳ chọn): giá gốc để gạch ngang, chỉ nhận khi cao hơn giá bán
+      compareAtPrice: compareAt && toVnd(compareAt) > toVnd(price) ? toVnd(compareAt) : null,
       sortOrder: i,
     }))
     .filter((p) => p.price > 0);
@@ -117,6 +128,10 @@ export async function createProduct(form: FormData) {
       name,
       slug: slugify(text(form, "slug") || name),
       description: text(form, "description") || null,
+      tagline: text(form, "tagline") || null,
+      category: text(form, "category") || null,
+      highlights: lines(text(form, "highlights")),
+      sizes: lines(text(form, "sizes")),
       imageUrl: text(form, "imageUrl") || null,
       costPrice: int(form, "costPrice"),
       packages: { create: packages },

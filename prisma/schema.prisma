@@ -34,6 +34,10 @@ model Product {
   slug        String   @unique // dùng cho URL landing: /sp/[slug]
   name        String
   description String?
+  tagline     String? // 1 câu ngắn dưới tên, ví dụ "Cotton mềm, thấm mồ hôi"
+  category    String? // nhóm hàng: "Bé gái", "Bé trai", "Sơ sinh"...
+  highlights  String[] @default([]) // điểm nổi bật, mỗi ý 1 dòng
+  sizes       String[] @default([]) // size cho khách chọn, ví dụ "S | 1-2 tuổi | 80-90cm"
   imageUrl    String?
   costPrice   Int      @default(0) // giá vốn (VND)
   isActive    Boolean  @default(true)
@@ -53,6 +57,7 @@ model ProductPackage {
   label     String
   quantity  Int     @default(1) // số sản phẩm trừ kho
   price     Int     // giá bán (VND)
+  compareAtPrice Int? // giá gốc để gạch ngang (bỏ trống nếu không giảm giá)
   sortOrder Int     @default(0)
   isActive  Boolean @default(true)
 
@@ -145,6 +150,7 @@ model OrderItem {
   packageId String?
   package   ProductPackage? @relation(fields: [packageId], references: [id])
   label     String
+  variant   String? // size khách chọn
   quantity  Int // số sản phẩm thực
   price     Int // giá gói tại thời điểm đặt
   unitCost  Int @default(0) // giá vốn tại thời điểm đặt

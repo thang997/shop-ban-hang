@@ -9,6 +9,7 @@ const optionalText = (max: number) => z.string().trim().max(max).optional().or(z
 const OrderSchema = z.object({
   packageId: z.string().min(1),
   quantity: z.coerce.number().int().min(1).max(20).default(1),
+  size: optionalText(40),
   name: z.string().trim().min(2, "Vui lòng nhập họ tên").max(100),
   phone: z.string().trim().min(9, "Vui lòng nhập số điện thoại"),
   address: z.string().trim().min(8, "Vui lòng nhập địa chỉ đầy đủ").max(300),
@@ -56,6 +57,7 @@ export async function POST(request: NextRequest) {
     const { order, duplicate } = await createCodOrder({
       packageId: data.packageId,
       quantity: data.quantity,
+      size: data.size,
       name: data.name,
       phone,
       address: data.address,

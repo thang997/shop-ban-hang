@@ -7,6 +7,7 @@ import { NEXT_STATUS } from "@/lib/order-status";
 export type CreateOrderInput = {
   packageId: string;
   quantity: number; // số gói
+  size?: string; // size khách chọn (bắt buộc nếu sản phẩm có size)
   name: string;
   phone: string; // đã chuẩn hoá
   address: string;
@@ -34,6 +35,13 @@ export async function createCodOrder(input: CreateOrderInput) {
   });
   if (!pkg) throw new OrderError("Sản phẩm không còn bán");
 
+  // Sản phẩm có bảng size -> bắt buộc chọn 1 size có trong danh sách
+  const sizeOptions = pkg.product.sizes.map((s) => s.split("|")[0].trim()).filter(Boolean);
+  const size = input.size?.trim() || undefined;
+  if (sizeOptions.length > 0 && (!size || !sizeOptions.includes(size))) {
+    throw new OrderError("Vui lòng chọn size cho bé");
+  }
+
   const customer = await db.customer.upsert({
     where: { phone: input.phone },
     create: { phone: input.phone, name: input.name, address: input.address },
@@ -46,7 +54,7 @@ export async function createCodOrder(input: CreateOrderInput) {
       customerId: customer.id,
       status: OrderStatus.NEW,
       createdAt: { gte: new Date(Date.now() - 10 * 60 * 1000) },
-      items: { some: { packageId: pkg.id } },
+      items: { some: { packageId: pkg.id, variant: size ?? null } },
     },
   });
   if (duplicate) return { order: duplicate, duplicate: true };
@@ -79,7 +87,8 @@ export async function createCodOrder(input: CreateOrderInput) {
             create: {
               productId: pkg.productId,
               packageId: pkg.id,
-              label: `${pkg.product.name} – ${pkg.label}`,
+              label: `${pkg.product.name} – ${pkg.label}${size ? ` – size ${size}` : ""}`,
+              variant: size,
               quantity: pkg.quantity * input.quantity,
               price: subtotal,
               unitCost: pkg.product.costPrice,

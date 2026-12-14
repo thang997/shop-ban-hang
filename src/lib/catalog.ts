@@ -30,3 +30,18 @@ export async function getProductBySlug(slug: string) {
     },
   });
 }
+
+/**
+ * Số sản phẩm đã giao thành công (đơn DELIVERED/PAID) — con số thật để hiện trên landing.
+ * Cache theo giờ: không cần chính xác từng phút.
+ */
+export async function getDeliveredCount(productId: string) {
+  "use cache";
+  cacheTag("products");
+  cacheLife("hours");
+  const result = await db.orderItem.aggregate({
+    where: { productId, order: { status: { in: ["DELIVERED", "PAID"] } } },
+    _sum: { quantity: true },
+  });
+  return result._sum.quantity ?? 0;
+}

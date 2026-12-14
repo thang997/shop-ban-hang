@@ -22,6 +22,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
     include: { packages: { orderBy: { sortOrder: "asc" } } },
   });
   const canUpload = isStorageConfigured();
+  const categories = [...new Set(products.map((p) => p.category).filter((c): c is string => !!c))];
 
   return (
     <div className="space-y-8">
@@ -54,7 +55,13 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
                     <img src={p.imageUrl} alt="" className="h-14 w-14 rounded object-cover" />
                   ) : null}
                 </td>
-                <td className="p-3 font-medium">{p.name}</td>
+                <td className="p-3">
+                  <p className="font-medium">{p.name}</p>
+                  {p.category && <p className="text-xs text-zinc-500">{p.category}</p>}
+                  {p.sizes.length > 0 && (
+                    <p className="text-xs text-zinc-500">Size: {p.sizes.map((z) => z.split("|")[0].trim()).join(", ")}</p>
+                  )}
+                </td>
                 <td className="p-3 font-mono text-xs">
                   <a href={`/sp/${p.slug}`} target="_blank" rel="noreferrer" className="text-blue-700 underline">
                     /sp/{p.slug}
@@ -64,6 +71,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
                   {p.packages.map((k) => (
                     <div key={k.id}>
                       {k.label} ({k.quantity} sp) – {formatVnd(k.price)}
+                      {k.compareAtPrice ? <s className="ml-1 text-zinc-400">{formatVnd(k.compareAtPrice)}</s> : null}
                     </div>
                   ))}
                 </td>
@@ -97,7 +105,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
           </label>
           <label className="block">
             Đường dẫn (để trống sẽ tự tạo từ tên)
-            <input name="slug" placeholder="kem-duong-da" className="admin-input mt-1" />
+            <input name="slug" placeholder="vay-ky-lan-be-gai" className="admin-input mt-1" />
           </label>
           <div className="block">
             Ảnh sản phẩm
@@ -118,17 +126,50 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
             Giá vốn / 1 sản phẩm (đ)
             <input name="costPrice" inputMode="numeric" className="admin-input mt-1" />
           </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              Câu giới thiệu ngắn (hiện dưới tên)
+              <input name="tagline" placeholder="Cotton mềm, mặc cả ngày không bí" className="admin-input mt-1" />
+            </label>
+            <label className="block">
+              Nhóm hàng
+              <input name="category" list="nhom-hang" placeholder="Bé gái" className="admin-input mt-1" />
+              <datalist id="nhom-hang">
+                {categories.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </label>
+          </div>
           <label className="block">
-            Mô tả
+            Điểm nổi bật — mỗi dòng 1 ý
+            <textarea
+              name="highlights"
+              rows={3}
+              placeholder={"100% cotton, không xù lông\nCo giãn 4 chiều\nCúc bấm tiện thay tã"}
+              className="admin-input mt-1"
+            />
+          </label>
+          <label className="block">
+            Size cho khách chọn — mỗi dòng: <code>Size | tuổi | chiều cao</code> (bỏ trống nếu không có size)
+            <textarea
+              name="sizes"
+              rows={4}
+              placeholder={"S | 1-2 tuổi | 80-90cm\nM | 2-3 tuổi | 90-100cm\nL | 3-4 tuổi | 100-110cm"}
+              className="admin-input mt-1 font-mono"
+            />
+          </label>
+          <label className="block">
+            Mô tả chi tiết
             <textarea name="description" rows={5} className="admin-input mt-1" />
           </label>
           <label className="block">
-            Gói bán * — mỗi dòng: <code>Tên gói | số sản phẩm | giá</code>
+            Gói bán * — mỗi dòng: <code>Tên gói | số sản phẩm | giá | giá gốc (tuỳ chọn)</code>
             <textarea
               name="packages"
               rows={3}
               required
-              defaultValue={"1 hộp | 1 | 299000\nCombo 2 hộp | 2 | 549000"}
+              defaultValue={"1 bộ | 1 | 189000 | 239000\nCombo 2 bộ | 2 | 349000 | 478000"}
               className="admin-input mt-1 font-mono"
             />
           </label>
