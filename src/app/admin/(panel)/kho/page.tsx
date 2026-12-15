@@ -1,8 +1,9 @@
-import { ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
-import Link from "next/link";
 import { Suspense } from "react";
 import { importStock } from "@/app/admin/actions";
+import { DownloadIcon, UploadIcon } from "@/components/admin/icons";
+import { Modal, ModalClose } from "@/components/admin/modal";
 import { MoneyInput } from "@/components/admin/money-input";
+import { PageHeader, TableCard } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
 import { formatDateTime, formatVnd } from "@/lib/format";
@@ -15,6 +16,13 @@ const REASON_LABEL: Record<string, string> = {
   ADJUST: "Điều chỉnh",
 };
 
+const REASON_BADGE: Record<string, string> = {
+  IMPORT: "badge-success",
+  SHIP: "badge-primary",
+  RETURN: "badge-warning",
+  ADJUST: "badge-light",
+};
+
 export default function StockPage({ searchParams }: PageProps<"/admin/kho">) {
   return (
     <Suspense fallback={<p className="text-ink-soft">Đang tải kho...</p>}>
@@ -23,11 +31,18 @@ export default function StockPage({ searchParams }: PageProps<"/admin/kho">) {
   );
 }
 
-async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["searchParams"] }) {
+async function Stock({
+  searchParams,
+}: {
+  searchParams: PageProps<"/admin/kho">["searchParams"];
+}) {
   await requireAdmin();
-  const { loi, sp } = await searchParams;
+  const { loi } = await searchParams;
   const [products, totals, moves] = await Promise.all([
-    db.product.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, costPrice: true, isActive: true } }),
+    db.product.findMany({
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, costPrice: true, isActive: true },
+    }),
     db.stockMove.groupBy({ by: ["productId"], _sum: { quantity: true } }),
     db.stockMove.findMany({
       orderBy: { createdAt: "desc" },
@@ -35,29 +50,141 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["
       include: { product: { select: { name: true } } },
     }),
   ]);
-  const stockOf = (id: string) => totals.find((t) => t.productId === id)?._sum.quantity ?? 0;
-  const totalValue = products.reduce((n, p) => n + Math.max(0, stockOf(p.id)) * p.costPrice, 0);
-  const selected = typeof sp === "string" && products.some((p) => p.id === sp) ? sp : "";
+  const stockOf = (id: string) =>
+    totals.find((t) => t.productId === id)?._sum.quantity ?? 0;
+  const totalValue = products.reduce(
+    (n, p) => n + Math.max(0, stockOf(p.id)) * p.costPrice,
+    0,
+  );
+
+  type P = (typeof products)[number];
+  const stockForm = (productId: string, kieu: "nhap" | "xuat") => (
+    <form action={importStock} className="space-y-5">
+      <input type="hidden" name="kieu" value={kieu} />
+      <label className="field">
+        Sản phẩm
+        <select
+          name="productId"
+          required
+          defaultValue={productId}
+          className="admin-input"
+        >
+          <option value="" disabled>
+            Chọn sản phẩm
+          </option>
+          {products.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name} (còn {stockOf(p.id)})
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="field">
+          Số lượng {kieu === "xuat" ? "xuất" : "nhập"}
+          <input
+            name="quantity"
+            inputMode="numeric"
+            required
+            placeholder="20"
+            className="admin-input text-right tabular-nums"
+          />
+        </label>
+        {kieu === "nhap" && (
+          <label className="field">
+            Giá vốn mới
+            <MoneyInput name="unitCost" placeholder="95000" />
+          </label>
+        )}
+      </div>
+      {kieu === "nhap" && (
+        <p className="field-hint -mt-3">
+          Giá vốn để trống nếu không đổi. Có giá mới thì báo cáo lãi dùng giá
+          này.
+        </p>
+      )}
+      <label className="field">
+        Ghi chú
+        <input
+          name="note"
+          placeholder={
+            kieu === "xuat" ? "Hàng lỗi, tặng khách..." : "Lô hàng ngày 14/12"
+          }
+          className="admin-input"
+        />
+      </label>
+      <div className="flex justify-end gap-3">
+        <ModalClose />
+        <button className={kieu === "xuat" ? "btn-destructive" : "btn"}>
+          {kieu === "xuat" ? "Xuất kho" : "Nhập kho"}
+        </button>
+      </div>
+    </form>
+  );
+  const stockModal = (
+    p: P | null,
+    kieu: "nhap" | "xuat",
+    trigger: React.ReactNode,
+    cls: string,
+  ) => (
+    <Modal
+      trigger={trigger}
+      triggerClassName={cls}
+      triggerLabel={
+        p ? `${kieu === "nhap" ? "Nhập" : "Xuất"} kho ${p.name}` : undefined
+      }
+      title={kieu === "nhap" ? "Nhập kho" : "Xuất bớt kho"}
+      description={
+        kieu === "nhap"
+          ? "Cộng thêm hàng vào kho."
+          : "Trừ hàng hỏng, mất hoặc tặng (không qua đơn)."
+      }
+    >
+      {stockForm(p?.id ?? "", kieu)}
+    </Modal>
+  );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-xl font-semibold sm:text-2xl">Kho</h1>
-        <p className="text-sm text-ink-soft">
-          Giá trị tồn <b className="font-semibold text-ink tabular-nums">{formatVnd(totalValue)}</b>
+    <div className="mx-auto max-w-(--breakpoint-2xl)">
+      <PageHeader
+        title="Kho"
+        actions={
+          <span className="badge badge-light py-1 text-sm">
+            Giá trị tồn{" "}
+            <b className="ml-1 font-semibold text-ink tabular-nums">
+              {formatVnd(totalValue)}
+            </b>
+          </span>
+        }
+      />
+      {typeof loi === "string" && (
+        <p role="alert" className="alert-error mb-4">
+          {loi}
         </p>
-      </div>
+      )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
-          <table className="data-table">
+      <div className="space-y-6">
+        <TableCard
+          title="Tồn kho"
+          description={`Dưới ${LOW_STOCK} cái được tô cam, hết hàng tô đỏ.`}
+          actions={stockModal(
+            null,
+            "nhap",
+            <>
+              <DownloadIcon aria-hidden className="size-5" />
+              Nhập kho
+            </>,
+            "btn",
+          )}
+        >
+          <table className="data-table sm:min-w-[640px]">
             <thead>
               <tr>
                 <th>Sản phẩm</th>
                 <th className="text-right">Tồn</th>
                 <th className="hidden text-right sm:table-cell">Giá vốn</th>
                 <th className="hidden text-right sm:table-cell">Giá trị tồn</th>
-                <th />
+                <th className="text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody>
@@ -65,26 +192,53 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["
                 const qty = stockOf(p.id);
                 const low = qty < LOW_STOCK;
                 return (
-                  <tr key={p.id} className={p.id === selected ? "bg-sun-soft/60" : ""}>
-                    <td className={p.isActive ? "font-medium" : "text-ink-soft"}>
-                      {p.name}
-                      {!p.isActive && <span className="ml-2 text-xs">(đang ẩn)</span>}
+                  <tr key={p.id}>
+                    <td>
+                      <span
+                        className={
+                          p.isActive ? "font-medium text-ink" : "text-ink-soft"
+                        }
+                      >
+                        {p.name}
+                      </span>
+                      {!p.isActive && (
+                        <span className="badge badge-light ml-2">Đang ẩn</span>
+                      )}
                     </td>
                     <td className="text-right">
                       <span
-                        className={`inline-block min-w-10 rounded-full px-2 py-0.5 text-center font-semibold tabular-nums ${
-                          qty <= 0 ? "bg-tomato text-white" : low ? "bg-tomato/10 text-tomato-deep" : ""
-                        }`}
+                        className={`badge tabular-nums ${qty <= 0 ? "badge-error" : low ? "badge-warning" : "badge-light"}`}
                       >
                         {qty}
                       </span>
                     </td>
-                    <td className="hidden text-right text-ink-soft tabular-nums sm:table-cell">{formatVnd(p.costPrice)}</td>
-                    <td className="hidden text-right tabular-nums sm:table-cell">{formatVnd(Math.max(0, qty) * p.costPrice)}</td>
-                    <td className="text-right">
-                      <Link href={`/admin/kho?sp=${p.id}#nhap`} className="btn-outline btn-sm" aria-label={`Nhập kho ${p.name}`}>
-                        Nhập
-                      </Link>
+                    <td className="hidden text-right text-ink-soft tabular-nums sm:table-cell">
+                      {formatVnd(p.costPrice)}
+                    </td>
+                    <td className="hidden text-right tabular-nums sm:table-cell">
+                      {formatVnd(Math.max(0, qty) * p.costPrice)}
+                    </td>
+                    <td>
+                      <div className="flex justify-end gap-1.5 sm:gap-2">
+                        {stockModal(
+                          p,
+                          "nhap",
+                          <>
+                            <DownloadIcon aria-hidden className="size-4" />
+                            <span className="hidden sm:inline">Nhập</span>
+                          </>,
+                          "btn-outline btn-xs",
+                        )}
+                        {stockModal(
+                          p,
+                          "xuat",
+                          <>
+                            <UploadIcon aria-hidden className="size-4" />
+                            <span className="hidden sm:inline">Xuất</span>
+                          </>,
+                          "btn-outline btn-xs",
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );
@@ -98,64 +252,10 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["
               )}
             </tbody>
           </table>
-        </div>
+        </TableCard>
 
-        <section id="nhap" className="panel scroll-mt-20 lg:sticky lg:top-6" aria-labelledby="nhap-tieu-de">
-          <h2 id="nhap-tieu-de" className="font-semibold">
-            Nhập hoặc xuất kho
-          </h2>
-          {typeof loi === "string" && (
-            <p role="alert" className="alert-error mt-3">{loi}</p>
-          )}
-          {/* key: đổi sản phẩm được chọn từ bảng thì form vẽ lại với giá trị mới */}
-          <form key={selected} action={importStock} className="mt-4 space-y-4">
-            <div role="radiogroup" aria-label="Loại phiếu" className="grid grid-cols-2 gap-1 rounded-xl bg-paper p-1">
-              <Segment value="nhap" defaultChecked icon={ArrowDownToLine}>
-                Nhập thêm
-              </Segment>
-              <Segment value="xuat" icon={ArrowUpFromLine}>
-                Xuất bớt
-              </Segment>
-            </div>
-            <label className="field">
-              Sản phẩm
-              <select name="productId" required defaultValue={selected} className="admin-input">
-                <option value="" disabled>
-                  Chọn sản phẩm
-                </option>
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} (còn {stockOf(p.id)})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="field">
-                Số lượng
-                <input name="quantity" inputMode="numeric" required placeholder="20" className="admin-input text-right tabular-nums" />
-              </label>
-              <label className="field">
-                Giá vốn mới
-                <MoneyInput name="unitCost" placeholder="95000" />
-              </label>
-            </div>
-            <p className="field-hint -mt-2">Giá vốn để trống nếu không đổi. Có giá mới thì báo cáo lãi dùng giá này.</p>
-            <label className="field">
-              Ghi chú
-              <input name="note" placeholder="Lô hàng ngày 14/12" className="admin-input" />
-            </label>
-            <button className="btn w-full">Lưu phiếu kho</button>
-          </form>
-        </section>
-      </div>
-
-      <section aria-labelledby="lich-su">
-        <h2 id="lich-su" className="mb-3 font-semibold">
-          Lịch sử kho <span className="font-normal text-ink-soft">50 lần gần nhất</span>
-        </h2>
-        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
-          <table className="data-table min-w-[560px]">
+        <TableCard title="Lịch sử kho" description="50 lần nhập xuất gần nhất">
+          <table className="data-table min-w-[620px]">
             <thead>
               <tr>
                 <th>Thời gian</th>
@@ -168,10 +268,20 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["
             <tbody>
               {moves.map((m) => (
                 <tr key={m.id}>
-                  <td className="whitespace-nowrap text-ink-soft tabular-nums">{formatDateTime(m.createdAt)}</td>
-                  <td>{m.product.name}</td>
-                  <td className="text-ink-soft">{REASON_LABEL[m.reason] ?? m.reason}</td>
-                  <td className={`text-right font-semibold tabular-nums ${m.quantity < 0 ? "text-tomato" : "text-cobalt"}`}>
+                  <td className="whitespace-nowrap text-ink-soft tabular-nums">
+                    {formatDateTime(m.createdAt)}
+                  </td>
+                  <td className="text-ink">{m.product.name}</td>
+                  <td>
+                    <span
+                      className={`badge ${REASON_BADGE[m.reason] ?? "badge-light"}`}
+                    >
+                      {REASON_LABEL[m.reason] ?? m.reason}
+                    </span>
+                  </td>
+                  <td
+                    className={`text-right font-semibold tabular-nums ${m.quantity < 0 ? "text-red-700" : "text-green-700"}`}
+                  >
                     {m.quantity > 0 ? `+${m.quantity}` : m.quantity}
                   </td>
                   <td className="text-ink-soft">{m.note}</td>
@@ -186,28 +296,8 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["
               )}
             </tbody>
           </table>
-        </div>
-      </section>
+        </TableCard>
+      </div>
     </div>
-  );
-}
-
-function Segment({
-  value,
-  defaultChecked,
-  icon: Icon,
-  children,
-}: {
-  value: string;
-  defaultChecked?: boolean;
-  icon: typeof ArrowDownToLine;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-ink-soft transition-colors has-[:checked]:bg-white has-[:checked]:text-ink has-[:checked]:shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cobalt/40">
-      <input type="radio" name="kieu" value={value} defaultChecked={defaultChecked} className="sr-only" />
-      <Icon aria-hidden className="size-4" />
-      {children}
-    </label>
   );
 }

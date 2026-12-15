@@ -1,4 +1,4 @@
-import { LockKeyhole } from "lucide-react";
+import { LockIcon } from "@/components/admin/icons";
 import { Suspense } from "react";
 import { login } from "@/app/admin/actions";
 
@@ -11,7 +11,7 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
       <form action={login} className="w-full max-w-sm space-y-5 rounded-2xl border border-gray-200 bg-white p-6 shadow-theme-sm sm:p-8">
         <div className="space-y-3">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-cobalt text-white">
-            <LockKeyhole aria-hidden className="size-5" />
+            <LockIcon aria-hidden className="size-5" />
           </span>
           <h1 className="text-xl font-semibold">Quản lý {shopName}</h1>
         </div>

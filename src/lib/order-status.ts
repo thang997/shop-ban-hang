@@ -10,14 +10,15 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   CANCELLED: "Đã huỷ",
 };
 
-export const STATUS_COLOR: Record<OrderStatus, string> = {
-  NEW: "bg-sun-soft text-ink",
-  CONFIRMED: "bg-cobalt/10 text-cobalt",
-  SHIPPING: "bg-cobalt text-white",
-  DELIVERED: "bg-leaf/12 text-leaf",
-  PAID: "bg-leaf text-white",
-  RETURNED: "bg-tomato/10 text-tomato-deep",
-  CANCELLED: "bg-ink/8 text-ink-soft",
+/** class nhãn trạng thái (xem .badge-* trong globals.css) */
+export const STATUS_BADGE: Record<OrderStatus, string> = {
+  NEW: "badge-warning",
+  CONFIRMED: "badge-primary",
+  SHIPPING: "badge-info",
+  DELIVERED: "badge-success",
+  PAID: "badge-success-solid",
+  RETURNED: "badge-error",
+  CANCELLED: "badge-light",
 };
 
 /** Các bước được phép chuyển tiếp — chặn bấm nhầm (vd đang giao mà huỷ) */

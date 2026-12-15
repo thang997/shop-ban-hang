@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { BarChartIcon, BoxIcon, CartIcon, DollarIcon, type IconProps } from "@/components/admin/icons";
+import { Card, PageHeader, TableCard } from "@/components/admin/ui";
 import { OrderStatus } from "@/generated/prisma/enums";
 import { requireAdmin } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
 import { formatVnd } from "@/lib/format";
-import { ALL_STATUSES, STATUS_COLOR, STATUS_LABEL } from "@/lib/order-status";
+import { ALL_STATUSES, STATUS_BADGE, STATUS_LABEL } from "@/lib/order-status";
 import { compactVnd, daysAgo, DONE_STATUSES, getSummary } from "@/lib/report";
 
 const RANGES = [7, 30, 90];
@@ -76,41 +78,42 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/bao-ca
   const campaignRows = [...campaigns.values()].sort((a, b) => b.revenue - a.revenue || b.orders - a.orders);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold sm:text-2xl">Báo cáo</h1>
-        <div className="flex gap-1 rounded-full bg-white p-1">
-          {RANGES.map((d) => (
-            <Link
-              key={d}
-              href={`/admin/bao-cao?ngay=${d}`}
-              aria-current={d === days ? "page" : undefined}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${d === days ? "bg-cobalt text-white" : "text-ink-soft hover:text-ink"}`}
-            >
-              {d} ngày
-            </Link>
-          ))}
-        </div>
-      </div>
+    <div className="mx-auto max-w-(--breakpoint-2xl)">
+      <PageHeader
+        title="Báo cáo"
+        actions={
+          <nav aria-label="Khoảng thời gian" className="inline-flex gap-0.5 rounded-lg bg-gray-100 p-0.5">
+            {RANGES.map((d) => (
+              <Link
+                key={d}
+                href={`/admin/bao-cao?ngay=${d}`}
+                aria-current={d === days ? "page" : undefined}
+                className={`inline-flex h-9 items-center rounded-md px-3 text-sm font-medium ${d === days ? "bg-white text-ink shadow-theme-xs" : "text-ink-soft hover:text-ink"}`}
+              >
+                {d} ngày
+              </Link>
+            ))}
+          </nav>
+        }
+      />
+      <div className="space-y-6">
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Doanh thu thực" value={compactVnd(s.revenue)} hint="đơn đã giao xong" />
-        <Stat label="Đơn giao xong" value={String(s.done)} hint={`trên ${s.total} đơn đặt`} />
+      <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
+        <Stat icon={DollarIcon} label="Doanh thu thực" value={compactVnd(s.revenue)} hint="đơn đã giao xong" />
+        <Stat icon={CartIcon} label="Đơn giao xong" value={String(s.done)} hint={`trên ${s.total} đơn đặt`} />
         <Stat
+          icon={BoxIcon}
           label="Tỉ lệ hoàn"
           value={`${(s.returnRate * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`}
           hint="nên dưới 15%"
           warn={s.returnRate > 0.15}
         />
-        <Stat label="Lãi gộp" value={compactVnd(s.grossProfit)} hint="chưa trừ quảng cáo" />
+        <Stat icon={BarChartIcon} label="Lãi gộp" value={compactVnd(s.grossProfit)} hint="chưa trừ quảng cáo" />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6" aria-labelledby="dt-ngay">
-          <h2 id="dt-ngay" className="font-semibold">
-            Doanh thu thực theo ngày
-          </h2>
-          <div className="mt-4 flex h-44 items-end gap-[3px] border-b border-ink/10" role="img" aria-label={`Biểu đồ doanh thu ${days} ngày`}>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <Card title="Doanh thu thực theo ngày" description="Tính theo ngày đặt, chỉ đơn đã giao xong">
+          <div className="flex h-44 items-end gap-[3px] border-b border-gray-200" role="img" aria-label={`Biểu đồ doanh thu ${days} ngày`}>
             {daily.map((d, i) => {
               const isToday = i === daily.length - 1;
               return (
@@ -138,85 +141,92 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/bao-ca
               </span>
             ))}
           </div>
-        </section>
+        </Card>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6" aria-labelledby="chi-phi">
-          <h2 id="chi-phi" className="font-semibold">
-            Từ doanh thu đến lãi gộp
-          </h2>
-          <dl className="mt-3 space-y-2 text-sm">
+        <Card title="Từ doanh thu đến lãi gộp">
+          <dl className="space-y-3 text-sm">
             <Line label="Doanh thu thực" value={formatVnd(s.revenue)} />
             <Line label="Giá vốn hàng giao" value={`− ${formatVnd(s.costOfGoods)}`} />
             <Line label="Phí ship (gồm đơn hoàn)" value={`− ${formatVnd(s.shippingCost)}`} />
-            <div className="border-t border-ink/10 pt-2">
+            <div className="border-t border-gray-100 pt-3">
               <Line label="Lãi gộp" value={formatVnd(s.grossProfit)} strong />
             </div>
           </dl>
-          <p className="mt-3 text-xs text-ink-soft">Chưa trừ tiền quảng cáo. Giai đoạn sau sẽ lấy chi phí từ Meta để tính ROAS.</p>
-        </section>
+          <p className="mt-4 text-xs text-ink-soft">Chưa trừ tiền quảng cáo. Giai đoạn sau sẽ lấy chi phí từ Meta để tính ROAS.</p>
+        </Card>
       </div>
 
-      <section aria-labelledby="theo-trang-thai">
-        <h2 id="theo-trang-thai" className="mb-2 font-semibold">
-          Đơn theo trạng thái
-        </h2>
+      <Card title="Đơn theo trạng thái" description="Bấm để xem danh sách đơn">
         <div className="flex flex-wrap gap-2">
           {ALL_STATUSES.map((st) => (
-            <Link key={st} href={`/admin/don-hang?trang-thai=${st}`} className={`rounded-full px-3 py-1 text-sm ${STATUS_COLOR[st]}`}>
-              {STATUS_LABEL[st]}: <b className="tabular-nums">{s.count(st)}</b>
+            <Link key={st} href={`/admin/don-hang?trang-thai=${st}`} className={`badge ${STATUS_BADGE[st]} px-3 py-1.5 text-sm hover:opacity-80`}>
+              {STATUS_LABEL[st]} <b className="font-semibold tabular-nums">{s.count(st)}</b>
             </Link>
           ))}
         </div>
-      </section>
+      </Card>
 
-      <section aria-labelledby="theo-chien-dich">
-        <h2 id="theo-chien-dich" className="mb-2 font-semibold">
-          Theo nguồn và chiến dịch quảng cáo
-        </h2>
-        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead className="border-b border-ink/8 text-left text-xs text-ink-soft">
-              <tr>
-                <th className="px-4 py-3 font-medium">Nguồn</th>
-                <th className="px-4 py-3 font-medium">Chiến dịch</th>
-                <th className="px-4 py-3 text-right font-medium">Đơn</th>
-                <th className="px-4 py-3 text-right font-medium">Giao xong</th>
-                <th className="px-4 py-3 text-right font-medium">Hoàn</th>
-                <th className="px-4 py-3 text-right font-medium">Doanh thu thực</th>
+      <TableCard title="Theo nguồn và chiến dịch quảng cáo" description={`${days} ngày qua, xếp theo doanh thu thực`}>
+        <table className="data-table min-w-[620px] tabular-nums">
+          <thead>
+            <tr>
+              <th>Nguồn</th>
+              <th>Chiến dịch</th>
+              <th className="text-right">Đơn</th>
+              <th className="text-right">Giao xong</th>
+              <th className="text-right">Hoàn</th>
+              <th className="text-right">Doanh thu thực</th>
+            </tr>
+          </thead>
+          <tbody>
+            {campaignRows.map((c) => (
+              <tr key={`${c.source}|${c.campaign}`}>
+                <td>
+                  <span className="badge badge-light">{c.source}</span>
+                </td>
+                <td className="text-ink">{c.campaign}</td>
+                <td className="text-right">{c.orders}</td>
+                <td className="text-right">{c.done}</td>
+                <td className="text-right">{c.returned > 0 ? <span className="badge badge-error">{c.returned}</span> : 0}</td>
+                <td className="text-right font-semibold text-ink">{formatVnd(c.revenue)}</td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 tabular-nums">
-              {campaignRows.map((c) => (
-                <tr key={`${c.source}|${c.campaign}`}>
-                  <td className="px-4 py-3">{c.source}</td>
-                  <td className="px-4 py-3">{c.campaign}</td>
-                  <td className="px-4 py-3 text-right">{c.orders}</td>
-                  <td className="px-4 py-3 text-right">{c.done}</td>
-                  <td className={`px-4 py-3 text-right ${c.returned > 0 ? "text-tomato" : ""}`}>{c.returned}</td>
-                  <td className="px-4 py-3 text-right font-semibold">{formatVnd(c.revenue)}</td>
-                </tr>
-              ))}
-              {campaignRows.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-ink-soft">
-                    Chưa có đơn trong {days} ngày qua
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            ))}
+            {campaignRows.length === 0 && (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-ink-soft">
+                  Chưa có đơn trong {days} ngày qua
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </TableCard>
+      </div>
     </div>
   );
 }
 
-function Stat({ label, value, hint, warn }: { label: string; value: string; hint: string; warn?: boolean }) {
+function Stat({
+  icon: Icon,
+  label,
+  value,
+  hint,
+  warn,
+}: {
+  icon: (p: IconProps) => React.ReactNode;
+  label: string;
+  value: string;
+  hint: string;
+  warn?: boolean;
+}) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5">
-      <p className="text-sm text-ink-soft">{label}</p>
-      <p className={`mt-2 text-2xl font-bold tabular-nums ${warn ? "text-tomato-deep" : ""}`}>{value}</p>
-      <p className="mt-1 text-xs text-ink-soft">{hint}</p>
+    <div className="rounded-2xl border border-gray-200 bg-white p-4 md:p-6">
+      <div className={`grid size-10 place-items-center rounded-xl md:size-12 ${warn ? "bg-red-50 text-red-700" : "bg-gray-100 text-ink"}`}>
+        <Icon aria-hidden className="size-5 md:size-6" />
+      </div>
+      <p className="mt-4 text-sm text-ink-soft md:mt-5">{label}</p>
+      <p className={`mt-1 text-xl font-bold tabular-nums md:text-2xl ${warn ? "text-tomato-deep" : "text-ink"}`}>{value}</p>
+      <p className={`mt-2 inline-flex badge ${warn ? "badge-error" : "badge-light"}`}>{hint}</p>
     </div>
   );
 }

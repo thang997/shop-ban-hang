@@ -1,8 +1,9 @@
-import { ArrowRight, Mail, PackageOpen, Phone, PhoneCall, Truck } from "lucide-react";
+import { ArrowRightIcon, BoxTappedIcon, CallIcon, CheckIcon, MailIcon, PhoneIcon, TruckDeliveryIcon, type IconProps } from "@/components/admin/icons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { markLeadDone } from "@/app/admin/actions";
 import { OrderCard } from "@/components/admin/order-card";
+import { Empty, PageHeader } from "@/components/admin/ui";
 import { OrderStatus } from "@/generated/prisma/enums";
 import { requireAdmin } from "@/lib/admin-guard";
 import { orderCardInclude, waitedFor } from "@/lib/admin-orders";
@@ -58,17 +59,14 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-xl font-semibold sm:text-2xl">Hôm nay</h1>
-        <p className="text-sm text-ink-soft first-letter:uppercase">{today}</p>
-      </div>
+      <PageHeader title="Hôm nay" actions={<span className="badge badge-light py-1 text-sm first-letter:uppercase">{today}</span>} />
 
       {typeof loi === "string" && <p role="alert" className="alert-error">{loi}</p>}
 
       <div className="grid grid-cols-3 gap-3 md:gap-6">
         <Queue
           href="/admin/don-hang?trang-thai=NEW"
-          icon={PhoneCall}
+          icon={CallIcon}
           label="Đơn mới chờ gọi"
           value={newCount}
           hint={toCall[0] ? `cũ nhất ${waitedFor(toCall[0].createdAt, now)}` : "đã gọi hết"}
@@ -76,14 +74,14 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
         />
         <Queue
           href="/admin/don-hang?trang-thai=CONFIRMED"
-          icon={Truck}
+          icon={TruckDeliveryIcon}
           label="Chờ gửi hàng"
           value={toShipCount}
           hint="đã xác nhận"
         />
         <Queue
           href="/admin/kho"
-          icon={PackageOpen}
+          icon={BoxTappedIcon}
           label="Sắp hết hàng"
           value={lowStock.length}
           hint={`dưới ${LOW_STOCK} cái`}
@@ -96,7 +94,7 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
           <SectionHead id="nho-tu-van" title="Khách nhờ tư vấn" note="Chưa đặt hàng, để lại thông tin" />
           <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
             {leads.map((l) => (
-              <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+              <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">
                     {l.name ? `${l.name} · ` : ""}
@@ -111,13 +109,16 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
                   <a
                     href={l.isEmail ? `mailto:${l.contact}` : `tel:${l.contact}`}
                     aria-label={`${l.isEmail ? "Gửi email" : "Gọi"} ${l.contact}`}
-                    className="btn-outline w-10 px-0 text-cobalt"
+                    className="btn-outline btn-icon text-cobalt"
                   >
-                    {l.isEmail ? <Mail aria-hidden className="size-4.5" /> : <Phone aria-hidden className="size-4.5" />}
+                    {l.isEmail ? <MailIcon aria-hidden className="size-5" /> : <PhoneIcon aria-hidden className="size-5" />}
                   </a>
                   <form action={markLeadDone}>
                     <input type="hidden" name="id" value={l.id} />
-                    <button className="btn">Đã liên hệ</button>
+                    <button className="btn-outline">
+                      <CheckIcon aria-hidden className="size-5" />
+                      Đã liên hệ
+                    </button>
                   </form>
                 </div>
               </li>
@@ -160,9 +161,9 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
           <SectionHead id="sap-het" title="Sắp hết hàng" more={{ href: "/admin/kho", label: "Nhập kho" }} />
           <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
             {lowStock.map((p) => (
-              <li key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
+              <li key={p.id} className="flex items-center justify-between px-5 py-3.5 text-sm">
                 {p.name}
-                <span className={`font-semibold tabular-nums ${p.stock <= 0 ? "text-tomato" : "text-ink"}`}>
+                <span className={`badge tabular-nums ${p.stock <= 0 ? "badge-error" : "badge-warning"}`}>
                   {p.stock <= 0 ? "Hết hàng" : `còn ${p.stock}`}
                 </span>
               </li>
@@ -173,7 +174,7 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
 
       <Link
         href="/admin/bao-cao"
-        className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-2xl border border-ink/10 px-4 py-3 text-sm text-ink-soft hover:border-cobalt/40"
+        className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-2xl border border-gray-200 bg-white px-5 py-4 text-sm text-ink-soft hover:border-cobalt/40"
       >
         <span className="font-medium text-ink">7 ngày qua</span>
         <span>
@@ -186,7 +187,7 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
           Lãi gộp <b className="font-semibold text-ink tabular-nums">{compactVnd(week.grossProfit)}</b>
         </span>
         <span className="ml-auto flex items-center gap-1 text-cobalt">
-          Báo cáo <ArrowRight aria-hidden className="size-4" />
+          Báo cáo <ArrowRightIcon aria-hidden className="size-5" />
         </span>
       </Link>
     </div>
@@ -203,7 +204,7 @@ function Queue({
   warn,
 }: {
   href: string;
-  icon: typeof PhoneCall;
+  icon: (p: IconProps) => React.ReactNode;
   label: string;
   value: number;
   hint: string;
@@ -221,7 +222,7 @@ function Queue({
           urgent ? "bg-cobalt text-white" : warn ? "bg-tomato/10 text-tomato-deep" : "bg-gray-100 text-ink"
         }`}
       >
-        <Icon aria-hidden className="size-5 sm:size-6" strokeWidth={1.75} />
+        <Icon aria-hidden className="size-5 sm:size-6" />
       </span>
       <p className="mt-4 text-xs text-ink-soft sm:mt-5 sm:text-sm">{label}</p>
       <div className="mt-1 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
@@ -240,13 +241,13 @@ function Queue({
 
 function SectionHead({ id, title, note, more }: { id: string; title: string; note?: string; more?: { href: string; label: string } }) {
   return (
-    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <h2 id={id} className="text-lg font-semibold">
         {title}
-        {note && <span className="ml-2 font-sans text-sm font-normal text-ink-soft">{note}</span>}
+        {note && <span className="mt-0.5 block text-sm font-normal text-ink-soft">{note}</span>}
       </h2>
       {more && (
-        <Link href={more.href} className="text-sm font-medium text-cobalt hover:underline">
+        <Link href={more.href} className="btn-outline btn-sm">
           {more.label}
         </Link>
       )}
@@ -254,6 +255,3 @@ function SectionHead({ id, title, note, more }: { id: string; title: string; not
   );
 }
 
-function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl border-2 border-dashed border-ink/12 px-4 py-6 text-center text-sm text-ink-soft">{children}</p>;
-}

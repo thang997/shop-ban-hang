@@ -1,16 +1,22 @@
 "use client";
 
-import { BarChart3, Boxes, ClipboardList, Shirt, Sun } from "lucide-react";
+import {
+  BarChartIcon,
+  BoxIcon,
+  CartIcon,
+  LayoutGridIcon,
+  MovingBoxIcon,
+} from "@/components/admin/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
 export const ADMIN_NAV = [
-  { href: "/admin", label: "Hôm nay", icon: Sun },
-  { href: "/admin/don-hang", label: "Đơn hàng", icon: ClipboardList },
-  { href: "/admin/san-pham", label: "Sản phẩm", icon: Shirt },
-  { href: "/admin/kho", label: "Kho", icon: Boxes },
-  { href: "/admin/bao-cao", label: "Báo cáo", icon: BarChart3 },
+  { href: "/admin", label: "Hôm nay", icon: LayoutGridIcon },
+  { href: "/admin/don-hang", label: "Đơn hàng", icon: CartIcon },
+  { href: "/admin/san-pham", label: "Sản phẩm", icon: BoxIcon },
+  { href: "/admin/kho", label: "Kho", icon: MovingBoxIcon },
+  { href: "/admin/bao-cao", label: "Báo cáo", icon: BarChartIcon },
 ] as const;
 
 function isActive(pathname: string, href: string) {
@@ -60,7 +66,10 @@ function SideNavList({ pathname }: { pathname: string }) {
               on ? "bg-cobalt/8 text-cobalt" : "text-gray-700 hover:bg-gray-100"
             }`}
           >
-            <Icon aria-hidden className={`size-5 ${on ? "text-cobalt" : "text-gray-500"}`} strokeWidth={1.75} />
+            <Icon
+              aria-hidden
+              className={`size-6 ${on ? "text-cobalt" : "text-gray-500"}`}
+            />
             {label}
           </Link>
         );
@@ -82,7 +91,7 @@ function BottomNavList({ pathname }: { pathname: string }) {
             aria-current={on ? "page" : undefined}
             className={`flex flex-col items-center gap-0.5 py-2 text-2xs font-medium ${on ? "text-cobalt" : "text-ink-soft"}`}
           >
-            <Icon aria-hidden className="size-5" strokeWidth={on ? 2.25 : 1.75} />
+            <Icon aria-hidden className="size-6" />
             {label}
           </Link>
         );
