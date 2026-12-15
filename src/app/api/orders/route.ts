@@ -2,6 +2,7 @@ import { after, type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { normalizePhone } from "@/lib/format";
 import { sendMetaEvent } from "@/lib/meta-capi";
+import { notifyNewOrder } from "@/lib/notify";
 import { createCodOrder, OrderError } from "@/lib/orders";
 
 const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal("").transform(() => undefined));
@@ -75,6 +76,12 @@ export async function POST(request: NextRequest) {
       clientIp,
       userAgent,
     });
+
+    if (!duplicate) {
+      // báo chủ shop qua Zalo/Telegram, chạy sau khi đã trả lời khách
+      const siteUrl = request.nextUrl.origin;
+      after(() => notifyNewOrder(order.id, siteUrl).catch((err) => console.error("[notify]", err)));
+    }
 
     if (!duplicate && data.eventId) {
       // gửi sau khi đã trả lời khách -> form không bị chậm

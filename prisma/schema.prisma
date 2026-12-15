@@ -47,6 +47,7 @@ model Product {
   packages    ProductPackage[]
   stockMoves  StockMove[]
   orderItems  OrderItem[]
+  leads       Lead[]
 }
 
 /// Gói bán trên landing, ví dụ "1 hộp 299k", "2 hộp 549k"
@@ -168,4 +169,22 @@ model OrderStatusLog {
   createdAt DateTime    @default(now())
 
   @@index([orderId])
+}
+
+/// Khách để lại SĐT/email nhờ tư vấn (chưa đặt hàng)
+model Lead {
+  id          String    @id @default(cuid())
+  contact     String // SĐT (đã chuẩn hoá) hoặc email
+  isEmail     Boolean   @default(false)
+  name        String?
+  message     String?
+  productId   String?
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  doneAt      DateTime? // đã gọi / đã trả lời
+  utmSource   String?
+  utmCampaign String?
+  sourceUrl   String?
+  createdAt   DateTime  @default(now())
+
+  @@index([doneAt, createdAt])
 }

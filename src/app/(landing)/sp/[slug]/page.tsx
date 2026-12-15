@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { HangTag } from "@/components/landing/hang-tag";
+import { LeadForm } from "@/components/landing/lead-form";
 import { PromiseMarquee, PromiseRow } from "@/components/landing/promise-strip";
 import { StickyOrderBar } from "@/components/landing/sticky-order-bar";
 import { WovenLabel } from "@/components/landing/woven-label";
@@ -137,6 +138,7 @@ async function ProductLanding({ params }: { params: PageProps<"/sp/[slug]">["par
               </table>
             </>
           )}
+          <LeadForm productId={product.id} className="mt-6" />
           {product.description && (
             <>
               <h2 className="mt-10 font-display text-2xl font-bold">Chi tiết sản phẩm</h2>

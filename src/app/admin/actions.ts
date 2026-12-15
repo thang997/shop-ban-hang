@@ -217,3 +217,11 @@ export async function importStock(form: FormData) {
   ]);
   redirect("/admin/kho");
 }
+
+// ---------- Khách nhờ tư vấn ----------
+
+export async function markLeadDone(form: FormData) {
+  await requireAdmin();
+  await db.lead.update({ where: { id: text(form, "id") }, data: { doneAt: new Date() } });
+  redirect("/admin");
+}

@@ -21,6 +21,7 @@ export function customerRisk(orderId: string, customer: CustomerForRisk) {
 /** "2 giờ", "15 phút", "3 ngày" — để biết đơn đã chờ bao lâu */
 export function waitedFor(date: Date, now: number) {
   const minutes = Math.max(0, Math.round((now - date.getTime()) / 60000));
+  if (minutes < 1) return "vừa xong";
   if (minutes < 60) return `${minutes} phút`;
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `${hours} giờ`;

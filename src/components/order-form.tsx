@@ -32,7 +32,7 @@ function rememberUtm() {
   }
 }
 
-function loadUtm(): Record<string, string> {
+export function loadUtm(): Record<string, string> {
   try {
     return JSON.parse(localStorage.getItem(UTM_STORAGE) ?? "{}");
   } catch {

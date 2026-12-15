@@ -1,6 +1,7 @@
-import { ArrowRight, PackageOpen, PhoneCall, Truck } from "lucide-react";
+import { ArrowRight, Mail, PackageOpen, Phone, PhoneCall, Truck } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { markLeadDone } from "@/app/admin/actions";
 import { OrderCard } from "@/components/admin/order-card";
 import { OrderStatus } from "@/generated/prisma/enums";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -23,7 +24,7 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
   const { loi } = await searchParams;
   const now = nowMs();
 
-  const [toCall, toShip, newCount, toShipCount, lowStock, week] = await Promise.all([
+  const [toCall, toShip, newCount, toShipCount, lowStock, week, leads] = await Promise.all([
     db.order.findMany({
       where: { status: OrderStatus.NEW },
       orderBy: { createdAt: "asc" }, // cũ nhất lên trước
@@ -40,6 +41,12 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
     db.order.count({ where: { status: OrderStatus.CONFIRMED } }),
     getLowStock(),
     getSummary(7),
+    db.lead.findMany({
+      where: { doneAt: null },
+      orderBy: { createdAt: "asc" },
+      take: 20,
+      include: { product: { select: { name: true } } },
+    }),
   ]);
 
   const today = new Intl.DateTimeFormat("vi-VN", {
@@ -83,6 +90,41 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
           warn={lowStock.length > 0}
         />
       </div>
+
+      {leads.length > 0 && (
+        <section aria-labelledby="nho-tu-van">
+          <SectionHead id="nho-tu-van" title="Khách nhờ tư vấn" note="Chưa đặt hàng, để lại thông tin" />
+          <ul className="divide-y divide-ink/8 rounded-2xl bg-white">
+            {leads.map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">
+                    {l.name ? `${l.name} · ` : ""}
+                    <span className="tabular-nums">{l.contact}</span>
+                  </p>
+                  <p className="text-sm text-ink-soft">
+                    {[l.product?.name, waitedFor(l.createdAt, now)].filter(Boolean).join(" · ")}
+                  </p>
+                  {l.message && <p className="mt-1 text-sm">“{l.message}”</p>}
+                </div>
+                <div className="flex gap-2">
+                  <a
+                    href={l.isEmail ? `mailto:${l.contact}` : `tel:${l.contact}`}
+                    aria-label={`${l.isEmail ? "Gửi email" : "Gọi"} ${l.contact}`}
+                    className="btn-outline w-10 px-0 text-cobalt"
+                  >
+                    {l.isEmail ? <Mail aria-hidden className="size-4.5" /> : <Phone aria-hidden className="size-4.5" />}
+                  </a>
+                  <form action={markLeadDone}>
+                    <input type="hidden" name="id" value={l.id} />
+                    <button className="btn">Đã liên hệ</button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="goi-xac-nhan">
         <SectionHead id="goi-xac-nhan" title="Gọi xác nhận" note="Đơn cũ nhất ở trên cùng" />
