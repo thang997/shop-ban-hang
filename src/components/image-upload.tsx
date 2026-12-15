@@ -54,7 +54,7 @@ export function ImageUpload({ name, defaultValue = "", compact }: { name: string
     <div className="flex items-center gap-3">
       <input type="hidden" name={name} value={url} />
       <label
-        className={`${box} relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-ink/15 bg-paper text-ink-soft transition-colors hover:border-cobalt hover:text-cobalt has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-cobalt/20`}
+        className={`${box} relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-line bg-paper text-ink-soft transition-colors hover:border-cobalt hover:text-cobalt has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-cobalt/20`}
       >
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element

@@ -8,7 +8,7 @@ export function PromiseMarquee() {
   const row = (hidden: boolean) => (
     <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
       {PROMISES.map((p) => (
-        <li key={p.key} className="flex items-center gap-3 px-4 font-display text-[15px] font-semibold whitespace-nowrap">
+        <li key={p.key} className="flex items-center gap-3 px-4 font-display text-input font-semibold whitespace-nowrap">
           {p.text}
           <Sparkle aria-hidden className="size-3.5 fill-sun text-sun" />
         </li>

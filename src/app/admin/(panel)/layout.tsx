@@ -14,8 +14,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </p>
         <SideNav />
         <form action={logout} className="mt-auto px-3">
-          <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/60 hover:bg-white/10 hover:text-white">
-            <LogOut aria-hidden className="size-[18px]" strokeWidth={1.75} />
+          <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/75 hover:bg-white/10 hover:text-white">
+            <LogOut aria-hidden className="size-4.5" strokeWidth={1.75} />
             Đăng xuất
           </button>
         </form>
@@ -30,7 +30,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </span>
           <form action={logout}>
             <button aria-label="Đăng xuất" className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-white">
-              <LogOut aria-hidden className="size-[18px]" strokeWidth={1.75} />
+              <LogOut aria-hidden className="size-4.5" strokeWidth={1.75} />
             </button>
           </form>
         </header>

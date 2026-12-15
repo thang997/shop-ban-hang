@@ -16,7 +16,7 @@ import { parseSizes, SOLD_DISPLAY_MIN } from "@/lib/product-display";
  */
 export default function ProductPage({ params }: PageProps<"/sp/[slug]">) {
   return (
-    <Suspense fallback={<div className="mx-auto aspect-[4/5] max-w-md animate-pulse rounded-[32px] bg-ink/5 m-4" />}>
+    <Suspense fallback={<div className="mx-auto aspect-product max-w-md animate-pulse rounded-hero bg-ink/5 m-4" />}>
       <ProductLanding params={params} />
     </Suspense>
   );
@@ -38,7 +38,7 @@ async function ProductLanding({ params }: { params: PageProps<"/sp/[slug]">["par
         {/* ảnh + tên */}
         <section className="md:col-start-1 md:row-start-1">
           <figure className="relative">
-            <div className="aspect-[4/5] overflow-hidden rounded-[32px] bg-sun-soft">
+            <div className="aspect-product overflow-hidden rounded-hero bg-sun-soft">
               {product.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -61,7 +61,7 @@ async function ProductLanding({ params }: { params: PageProps<"/sp/[slug]">["par
             )}
           </figure>
 
-          <h1 className="mt-6 font-display text-[38px] leading-[0.98] font-bold tracking-[-0.02em] text-balance md:text-6xl">
+          <h1 className="mt-6 font-display text-display-sm leading-[0.98] font-bold tracking-[-0.02em] text-balance md:text-6xl">
             {product.name}
           </h1>
           {product.tagline && <p className="mt-2 text-lg text-ink-soft">{product.tagline}</p>}

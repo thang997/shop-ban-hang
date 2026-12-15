@@ -56,7 +56,7 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
         <p className="text-sm text-ink-soft first-letter:uppercase">{today}</p>
       </div>
 
-      {typeof loi === "string" && <p className="rounded-xl bg-tomato/10 px-4 py-3 text-sm font-medium text-tomato">{loi}</p>}
+      {typeof loi === "string" && <p role="alert" className="alert-error">{loi}</p>}
 
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Queue
@@ -178,7 +178,7 @@ function Queue({
       <Icon aria-hidden className={`size-5 ${urgent ? "text-sun" : warn ? "text-tomato" : "text-cobalt"}`} strokeWidth={1.75} />
       <p className={`mt-2 text-xs leading-tight sm:text-sm ${urgent ? "text-white/85" : "text-ink-soft"}`}>{label}</p>
       <p className={`font-display text-3xl leading-tight font-bold tabular-nums ${warn && !urgent ? "text-tomato" : ""}`}>{value}</p>
-      <p className={`text-[11px] leading-tight sm:text-xs ${urgent ? "text-white/75" : "text-ink-soft"}`}>{hint}</p>
+      <p className={`text-2xs sm:text-xs ${urgent ? "text-white/75" : "text-ink-soft"}`}>{hint}</p>
     </Link>
   );
 }

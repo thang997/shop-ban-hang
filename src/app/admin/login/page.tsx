@@ -31,5 +31,5 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
 async function LoginError({ searchParams }: { searchParams: PageProps<"/admin/login">["searchParams"] }) {
   const { loi } = await searchParams;
   if (!loi) return null;
-  return <p className="rounded-xl bg-tomato/10 px-3 py-2 text-sm font-medium text-tomato">Sai mật khẩu, thử lại nhé.</p>;
+  return <p role="alert" className="alert-error">Sai mật khẩu, thử lại nhé.</p>;
 }

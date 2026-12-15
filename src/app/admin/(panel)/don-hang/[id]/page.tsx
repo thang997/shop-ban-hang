@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { toggleBlacklist, updateOrderStatus, updateShipping } from "@/app/admin/actions";
+import { MoneyInput } from "@/components/admin/money-input";
 import { requireAdmin } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
 import { formatDateTime, formatVnd } from "@/lib/format";
@@ -50,10 +51,10 @@ async function OrderDetail({ params, searchParams }: PageProps<"/admin/don-hang/
         <span className={`rounded-full px-3 py-1 text-sm font-medium ${STATUS_COLOR[order.status]}`}>{STATUS_LABEL[order.status]}</span>
       </div>
 
-      {typeof loi === "string" && <p className="rounded-xl bg-tomato/10 px-4 py-3 text-sm font-medium text-tomato">{loi}</p>}
+      {typeof loi === "string" && <p role="alert" className="alert-error">{loi}</p>}
 
       {(order.customer.isBlacklist || returnedBefore > 0) && (
-        <p className="flex items-start gap-2 rounded-xl bg-tomato/10 px-4 py-3 text-sm text-tomato">
+        <p className="alert-error flex items-start gap-2 font-normal">
           <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>
             {order.customer.isBlacklist && <b className="font-semibold">Khách trong danh sách bom hàng. </b>}
@@ -74,7 +75,7 @@ async function OrderDetail({ params, searchParams }: PageProps<"/admin/don-hang/
                 <form key={to} action={updateOrderStatus}>
                   <input type="hidden" name="id" value={order.id} />
                   <input type="hidden" name="to" value={to} />
-                  <button className={danger ? "btn-outline text-tomato hover:border-tomato/40 hover:bg-tomato/5" : "btn"}>
+                  <button className={danger ? "btn-outline btn-danger" : "btn"}>
                     {STATUS_LABEL[to]}
                     {!danger && <ArrowRight aria-hidden className="size-4" />}
                   </button>
@@ -83,7 +84,7 @@ async function OrderDetail({ params, searchParams }: PageProps<"/admin/don-hang/
             })}
           </div>
           <p className="mt-3 text-xs text-ink-soft">
-            Chuyển sang Đang giao sẽ tự trừ kho. Hoàn hàng tự cộng lại kho. Giao thành công gửi sự kiện mua hàng lên Meta.
+            Chuyển sang Đang giao sẽ tự trừ kho. Hoàn hàng tự cộng lại kho. Giao xong gửi sự kiện mua hàng lên Meta.
           </p>
         </section>
       )}
@@ -117,7 +118,7 @@ async function OrderDetail({ params, searchParams }: PageProps<"/admin/don-hang/
             <form action={toggleBlacklist}>
               <input type="hidden" name="customerId" value={order.customerId} />
               <input type="hidden" name="orderId" value={order.id} />
-              <button className={`btn-outline btn-sm ${order.customer.isBlacklist ? "" : "text-tomato"}`}>
+              <button className={`btn-outline btn-sm ${order.customer.isBlacklist ? "" : "btn-danger"}`}>
                 {order.customer.isBlacklist ? "Bỏ khỏi danh sách bom hàng" : "Đánh dấu bom hàng"}
               </button>
             </form>
@@ -175,16 +176,7 @@ async function OrderDetail({ params, searchParams }: PageProps<"/admin/don-hang/
           </label>
           <label className="field">
             Phí ship shop trả
-            <span className="relative">
-              <input
-                name="shippingFee"
-                inputMode="numeric"
-                defaultValue={order.shippingFee || ""}
-                placeholder="30000"
-                className="admin-input pr-8 text-right tabular-nums"
-              />
-              <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-ink-soft">đ</span>
-            </span>
+            <MoneyInput name="shippingFee" defaultValue={order.shippingFee || ""} placeholder="30000" />
           </label>
           <label className="field">
             Ghi chú

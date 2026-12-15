@@ -15,7 +15,7 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
       <section className="relative overflow-hidden bg-sun">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-8 pb-4 md:grid-cols-[1fr_1.1fr] md:items-center md:pt-14 md:pb-12">
           <div>
-            <h1 className="max-w-[12ch] font-display text-[42px] leading-[0.95] font-bold tracking-[-0.02em] text-balance text-ink md:text-7xl">
+            <h1 className="max-w-[12ch] font-display text-display leading-[0.95] font-bold tracking-[-0.02em] text-balance text-ink md:text-7xl">
               Quần áo mềm cho bé, <span className="text-cobalt">xem hàng rồi mới trả tiền</span>
             </h1>
             <p className="mt-4 max-w-[38ch] text-base text-ink/80 md:text-lg">
@@ -49,7 +49,7 @@ async function Clothesline() {
   return (
     <div className="relative h-48 md:h-80" aria-label="Sản phẩm mới">
       <svg aria-hidden viewBox="0 0 400 40" preserveAspectRatio="none" className="absolute inset-x-0 top-3 h-10 w-full">
-        <path d="M0 4 Q200 44 400 4" fill="none" stroke="#16204a" strokeOpacity="0.55" strokeWidth="1.5" />
+        <path d="M0 4 Q200 44 400 4" fill="none" stroke="currentColor" strokeOpacity="0.55" className="text-ink" strokeWidth="1.5" />
       </svg>
       <ul className="relative flex h-full justify-around px-2">
         {items.map((p, i) => (
@@ -61,7 +61,7 @@ async function Clothesline() {
               <img
                 src={p.imageUrl!}
                 alt={p.name}
-                className="aspect-[3/4] w-full rounded-xl border-4 border-white object-cover shadow-[0_10px_20px_-10px_rgba(22,32,74,0.55)]"
+                className="aspect-[3/4] w-full rounded-xl border-4 border-white object-cover shadow-lift"
               />
             </Link>
           </li>
@@ -137,9 +137,9 @@ function ProductCard({ product: p, eager }: { product: Product; eager: boolean }
   const from = p.packages[0];
   const ages = ageRange(parseSizes(p.sizes));
   return (
-    <Link href={`/sp/${p.slug}`} className="group block rounded-[28px] outline-offset-4 focus-visible:outline-3 focus-visible:outline-cobalt">
+    <Link href={`/sp/${p.slug}`} className="group block rounded-card outline-offset-4 focus-visible:outline-3 focus-visible:outline-cobalt">
       <div className="relative">
-        <div className="aspect-[4/5] overflow-hidden rounded-[28px] bg-sun-soft">
+        <div className="aspect-product overflow-hidden rounded-card bg-sun-soft">
           {p.imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -173,7 +173,7 @@ function GridSkeleton() {
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 px-4 pt-24 pb-8 md:grid-cols-3 lg:grid-cols-4">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="aspect-[4/5] animate-pulse rounded-[28px] bg-ink/5" />
+        <div key={i} className="aspect-product animate-pulse rounded-card bg-ink/5" />
       ))}
     </div>
   );

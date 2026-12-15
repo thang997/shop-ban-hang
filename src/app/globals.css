@@ -13,6 +13,12 @@
   --sun: #ffc83d;
   --sun-soft: #fff1c4;
   --tomato: #d93a1e;
+  /* chữ đỏ trên nền đỏ nhạt (tomato/10) cần đậm hơn để đạt 4,5:1 */
+  --tomato-deep: #b52d14;
+  /* xanh lá chỉ cho trạng thái đơn đã giao / đã nhận tiền */
+  --leaf: #1b6e45;
+  /* viền ô nhập, nút viền: đạt 3:1 trên nền trắng và giấy */
+  --line: #868ba1;
   --paper: #f3f6ff;
   --ink: #16204a;
   --ink-soft: #4a5378;
@@ -27,11 +33,28 @@
   --color-sun: var(--sun);
   --color-sun-soft: var(--sun-soft);
   --color-tomato: var(--tomato);
+  --color-tomato-deep: var(--tomato-deep);
+  --color-leaf: var(--leaf);
+  --color-line: var(--line);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --font-sans: var(--font-sans-vn), system-ui, sans-serif;
   --font-display: var(--font-display-vn), var(--font-sans-vn), system-ui, sans-serif;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.3;
+  --text-input: 0.9375rem;
+  --text-display: 2.625rem;
+  --text-display-sm: 2.375rem;
+  --radius-card: 28px;
+  --radius-hero: 32px;
+  --aspect-product: 4 / 5;
+  --shadow-card: 0 1px 2px rgb(22 32 74 / 0.06);
+  --shadow-hanging: 0 6px 16px -6px rgb(22 32 74 / 0.45);
+  --shadow-hanging-sm: 0 2px 8px -4px rgb(22 32 74 / 0.4);
+  --shadow-lift: 0 10px 20px -10px rgb(22 32 74 / 0.55);
+  --shadow-cta: 0 10px 20px -12px rgb(35 70 217 / 0.9);
+  --shadow-order-form: 0 18px 40px -24px rgb(22 32 74 / 0.45);
   --animate-marquee: marquee 28s linear infinite;
   --animate-tag-swing: tag-swing 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 
@@ -78,11 +101,11 @@ body {
 
 @layer components {
   .input {
-    @apply w-full rounded-2xl border-2 border-ink/15 bg-white px-4 py-3 text-base text-ink outline-none transition-colors placeholder:text-ink-soft/80 focus:border-cobalt;
+    @apply w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-base text-ink outline-none transition-colors placeholder:text-ink-soft/80 focus:border-cobalt;
   }
   /* ---------- Bộ điều khiển trong admin ---------- */
   .admin-input {
-    @apply block h-11 w-full rounded-xl border border-ink/15 bg-white px-3.5 text-[15px] text-ink shadow-[0_1px_0_rgb(22_32_74/0.04)] transition-[border-color,box-shadow] outline-none placeholder:text-ink-soft/60 hover:border-ink/30 focus:border-cobalt focus:ring-4 focus:ring-cobalt/12 disabled:cursor-not-allowed disabled:bg-paper disabled:text-ink-soft;
+    @apply block h-11 w-full rounded-xl border border-line bg-white px-3.5 text-input text-ink transition-colors outline-none placeholder:text-ink-soft/80 hover:border-ink-soft focus:border-cobalt focus:ring-4 focus:ring-cobalt/12 disabled:cursor-not-allowed disabled:bg-paper disabled:text-ink-soft;
   }
   textarea.admin-input {
     @apply h-auto min-h-24 py-2.5 leading-relaxed;
@@ -103,7 +126,15 @@ body {
     @apply inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-cobalt px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-cobalt-deep focus-visible:ring-4 focus-visible:ring-cobalt/25 focus-visible:outline-none disabled:opacity-50;
   }
   .btn-outline {
-    @apply inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-ink/15 bg-white px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-ink/30 hover:bg-paper focus-visible:ring-4 focus-visible:ring-cobalt/20 focus-visible:outline-none disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-ink-soft hover:bg-paper focus-visible:ring-4 focus-visible:ring-cobalt/20 focus-visible:outline-none disabled:opacity-50;
+  }
+  /* nút nguy hiểm (huỷ, hoàn hàng): dùng kèm .btn-outline */
+  .btn-danger {
+    @apply text-tomato-deep hover:border-tomato hover:bg-tomato/5;
+  }
+  /* dải thông báo lỗi */
+  .alert-error {
+    @apply rounded-xl bg-tomato/10 px-4 py-3 text-sm font-medium text-tomato-deep;
   }
   .btn-sm {
     @apply h-8 rounded-lg px-3 text-xs;

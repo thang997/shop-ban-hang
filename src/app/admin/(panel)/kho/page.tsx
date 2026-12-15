@@ -2,6 +2,7 @@ import { ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { importStock } from "@/app/admin/actions";
+import { MoneyInput } from "@/components/admin/money-input";
 import { requireAdmin } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
 import { formatDateTime, formatVnd } from "@/lib/format";
@@ -72,7 +73,7 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["
                     <td className="text-right">
                       <span
                         className={`inline-block min-w-10 rounded-full px-2 py-0.5 text-center font-semibold tabular-nums ${
-                          qty <= 0 ? "bg-tomato text-white" : low ? "bg-tomato/10 text-tomato" : ""
+                          qty <= 0 ? "bg-tomato text-white" : low ? "bg-tomato/10 text-tomato-deep" : ""
                         }`}
                       >
                         {qty}
@@ -104,7 +105,7 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["
             Nhập hoặc xuất kho
           </h2>
           {typeof loi === "string" && (
-            <p className="mt-3 rounded-xl bg-tomato/10 px-3 py-2 text-sm font-medium text-tomato">{loi}</p>
+            <p role="alert" className="alert-error mt-3">{loi}</p>
           )}
           {/* key: đổi sản phẩm được chọn từ bảng thì form vẽ lại với giá trị mới */}
           <form key={selected} action={importStock} className="mt-4 space-y-4">
@@ -136,10 +137,7 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["
               </label>
               <label className="field">
                 Giá vốn mới
-                <span className="relative">
-                  <input name="unitCost" inputMode="numeric" placeholder="95000" className="admin-input pr-8 text-right tabular-nums" />
-                  <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-ink-soft">đ</span>
-                </span>
+                <MoneyInput name="unitCost" placeholder="95000" />
               </label>
             </div>
             <p className="field-hint -mt-2">Giá vốn để trống nếu không đổi. Có giá mới thì báo cáo lãi dùng giá này.</p>

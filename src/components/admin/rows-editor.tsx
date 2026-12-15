@@ -2,6 +2,7 @@
 
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
+import { MoneyInput } from "@/components/admin/money-input";
 
 export type RowsColumn = {
   key: string;
@@ -66,20 +67,19 @@ export function RowsEditor({
           {columns.map((c, j) => (
             <label key={c.key} className={j === 0 ? "col-span-2 sm:col-span-1" : ""}>
               <span className="mb-1 block text-xs text-ink-soft sm:sr-only">{c.label}</span>
-              <span className="relative block">
-                <input
-                  value={row[j]}
-                  onChange={(e) => set(r, j, c.kind && c.kind !== "text" ? e.target.value.replace(/[^\d]/g, "") : e.target.value)}
-                  inputMode={c.kind && c.kind !== "text" ? "numeric" : undefined}
-                  placeholder={c.placeholder}
-                  required={c.required && r === 0}
-                  aria-label={`${c.label} dòng ${r + 1}`}
-                  className={`admin-input ${c.kind === "money" ? "pr-8 text-right tabular-nums" : c.kind === "number" ? "text-right tabular-nums" : ""}`}
-                />
-                {c.kind === "money" && (
-                  <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-ink-soft">đ</span>
-                )}
-              </span>
+              {(() => {
+                const common = {
+                  value: row[j],
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                    set(r, j, c.kind && c.kind !== "text" ? e.target.value.replace(/[^\d]/g, "") : e.target.value),
+                  placeholder: c.placeholder,
+                  required: c.required && r === 0,
+                  "aria-label": `${c.label} dòng ${r + 1}`,
+                };
+                if (c.kind === "money") return <MoneyInput {...common} />;
+                if (c.kind === "number") return <input {...common} inputMode="numeric" className="admin-input text-right tabular-nums" />;
+                return <input {...common} className="admin-input" />;
+              })()}
             </label>
           ))}
           <button
@@ -87,7 +87,7 @@ export function RowsEditor({
             onClick={() => setRows((prev) => prev.filter((_, i) => i !== r))}
             disabled={rows.length <= Math.max(1, minRows)}
             aria-label={`Xoá dòng ${r + 1}`}
-            className="flex h-11 items-center justify-center self-end rounded-xl text-ink-soft transition-colors hover:bg-tomato/10 hover:text-tomato disabled:invisible sm:col-span-1"
+            className="flex h-11 items-center justify-center self-end rounded-xl text-ink-soft transition-colors hover:bg-tomato/10 hover:text-tomato-deep disabled:invisible sm:col-span-1"
           >
             <X aria-hidden className="size-4" />
           </button>

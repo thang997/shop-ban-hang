@@ -60,7 +60,7 @@ function SideNavList({ pathname }: { pathname: string }) {
               on ? "bg-white/15 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"
             }`}
           >
-            <Icon aria-hidden className={`size-[18px] ${on ? "text-sun" : ""}`} strokeWidth={1.75} />
+            <Icon aria-hidden className={`size-4.5 ${on ? "text-sun" : ""}`} strokeWidth={1.75} />
             {label}
           </Link>
         );
@@ -80,7 +80,7 @@ function BottomNavList({ pathname }: { pathname: string }) {
             key={href}
             href={href}
             aria-current={on ? "page" : undefined}
-            className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${on ? "text-cobalt" : "text-ink-soft"}`}
+            className={`flex flex-col items-center gap-0.5 py-2 text-2xs font-medium ${on ? "text-cobalt" : "text-ink-soft"}`}
           >
             <Icon aria-hidden className="size-5" strokeWidth={on ? 2.25 : 1.75} />
             {label}

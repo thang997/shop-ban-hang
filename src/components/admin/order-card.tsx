@@ -27,7 +27,7 @@ export function OrderCard({ order: o, back, now, showStatus = false }: { order: 
   const risk = customerRisk(o.id, o.customer);
   const next = PRIMARY_NEXT[o.status];
   return (
-    <article className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(22,32,74,0.06)]">
+    <article className="panel p-4 sm:p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Link href={`/admin/don-hang/${o.id}`} className="font-semibold text-ink hover:text-cobalt">
@@ -52,9 +52,9 @@ export function OrderCard({ order: o, back, now, showStatus = false }: { order: 
           <a
             href={`tel:${o.shipPhone}`}
             aria-label={`Gọi ${o.shipName} ${o.shipPhone}`}
-            className="grid size-10 place-items-center rounded-xl border-2 border-cobalt/25 text-cobalt hover:bg-paper"
+            className="btn-outline w-10 px-0 text-cobalt"
           >
-            <Phone aria-hidden className="size-[18px]" strokeWidth={2} />
+            <Phone aria-hidden className="size-4.5" strokeWidth={2} />
           </a>
           {o.status === OrderStatus.NEW && (
             <form action={updateOrderStatus}>
@@ -62,7 +62,7 @@ export function OrderCard({ order: o, back, now, showStatus = false }: { order: 
               <input type="hidden" name="to" value={OrderStatus.CANCELLED} />
               <input type="hidden" name="note" value="Huỷ nhanh từ danh sách" />
               <input type="hidden" name="back" value={back} />
-              <button className="h-10 rounded-xl border-2 border-ink/12 px-3 text-sm font-medium text-ink-soft hover:border-tomato/40 hover:text-tomato">
+              <button className="btn-outline btn-danger">
                 Huỷ
               </button>
             </form>
@@ -72,7 +72,7 @@ export function OrderCard({ order: o, back, now, showStatus = false }: { order: 
               <input type="hidden" name="id" value={o.id} />
               <input type="hidden" name="to" value={next.to} />
               <input type="hidden" name="back" value={back} />
-              <button className="h-10 rounded-xl bg-cobalt px-4 text-sm font-semibold text-white hover:bg-cobalt-deep">
+              <button className="btn">
                 {next.label}
               </button>
             </form>
@@ -86,7 +86,7 @@ export function OrderCard({ order: o, back, now, showStatus = false }: { order: 
 function Tag({ tone, children }: { tone: "danger" | "info"; children: React.ReactNode }) {
   return (
     <span
-      className={`rounded-full px-2 py-0.5 text-xs font-medium ${tone === "danger" ? "bg-tomato/10 text-tomato" : "bg-cobalt/10 text-cobalt"}`}
+      className={`rounded-full px-2 py-0.5 text-xs font-medium ${tone === "danger" ? "bg-tomato/10 text-tomato-deep" : "bg-cobalt/10 text-cobalt"}`}
     >
       {children}
     </span>
@@ -102,7 +102,7 @@ export function NextAction({ id, status, back }: { id: string; status: OrderStat
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="to" value={next.to} />
       <input type="hidden" name="back" value={back} />
-      <button className="h-8 rounded-lg bg-cobalt px-3 text-xs font-semibold whitespace-nowrap text-white hover:bg-cobalt-deep">
+      <button className="btn btn-sm">
         {next.label}
       </button>
     </form>

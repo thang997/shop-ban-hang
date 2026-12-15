@@ -1,6 +1,7 @@
 import { ExternalLink, Eye, EyeOff, Plus } from "lucide-react";
 import { Suspense } from "react";
 import { createProduct, toggleProduct, updateProductImage } from "@/app/admin/actions";
+import { MoneyInput } from "@/components/admin/money-input";
 import { RowsEditor } from "@/components/admin/rows-editor";
 import { ImageUpload } from "@/components/image-upload";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -50,7 +51,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
                 <form action={updateProductImage} className="flex shrink-0 flex-col items-center gap-1">
                   <input type="hidden" name="id" value={p.id} />
                   <ImageUpload name="imageUrl" defaultValue={p.imageUrl ?? ""} compact />
-                  <button className="text-[11px] font-medium text-cobalt hover:underline">Lưu ảnh</button>
+                  <button className="text-2xs font-medium text-cobalt hover:underline">Lưu ảnh</button>
                 </form>
               ) : p.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -108,7 +109,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
           Thêm sản phẩm
         </h2>
         {typeof loi === "string" && (
-          <p className="mt-3 rounded-xl bg-tomato/10 px-4 py-3 text-sm font-medium text-tomato">{loi}</p>
+          <p role="alert" className="alert-error mt-3">{loi}</p>
         )}
 
         <form action={createProduct} className="mt-5 space-y-8">
@@ -130,10 +131,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
               </label>
               <label className="field">
                 Giá vốn 1 sản phẩm
-                <span className="relative">
-                  <input name="costPrice" inputMode="numeric" placeholder="95000" className="admin-input pr-8 text-right tabular-nums" />
-                  <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-ink-soft">đ</span>
-                </span>
+                <MoneyInput name="costPrice" placeholder="95000" />
                 <span className="field-hint">Dùng để tính lãi gộp, khách không thấy</span>
               </label>
               <label className="field sm:col-span-2">
@@ -144,7 +142,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
               <label className="field sm:col-span-2">
                 Đường dẫn
                 <span className="flex items-stretch">
-                  <span className="flex items-center rounded-l-xl border border-r-0 border-ink/15 bg-paper px-3 text-sm text-ink-soft">
+                  <span className="flex items-center rounded-l-xl border border-r-0 border-line bg-paper px-3 text-sm text-ink-soft">
                     /sp/
                   </span>
                   <input name="slug" placeholder="vay-tutu-ky-lan" className="admin-input rounded-l-none" />

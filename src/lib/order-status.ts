@@ -1,23 +1,23 @@
 import { OrderStatus } from "@/generated/prisma/enums";
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
-  NEW: "Mới – chờ xác nhận",
+  NEW: "Chờ xác nhận",
   CONFIRMED: "Đã xác nhận",
   SHIPPING: "Đang giao",
-  DELIVERED: "Giao thành công",
-  PAID: "Đã nhận tiền COD",
+  DELIVERED: "Giao xong",
+  PAID: "Đã nhận tiền",
   RETURNED: "Hoàn hàng",
   CANCELLED: "Đã huỷ",
 };
 
 export const STATUS_COLOR: Record<OrderStatus, string> = {
-  NEW: "bg-amber-100 text-amber-800",
-  CONFIRMED: "bg-sky-100 text-sky-800",
-  SHIPPING: "bg-indigo-100 text-indigo-800",
-  DELIVERED: "bg-emerald-100 text-emerald-800",
-  PAID: "bg-green-200 text-green-900",
-  RETURNED: "bg-rose-100 text-rose-800",
-  CANCELLED: "bg-zinc-200 text-zinc-700",
+  NEW: "bg-sun-soft text-ink",
+  CONFIRMED: "bg-cobalt/10 text-cobalt",
+  SHIPPING: "bg-cobalt text-white",
+  DELIVERED: "bg-leaf/12 text-leaf",
+  PAID: "bg-leaf text-white",
+  RETURNED: "bg-tomato/10 text-tomato-deep",
+  CANCELLED: "bg-ink/8 text-ink-soft",
 };
 
 /** Các bước được phép chuyển tiếp — chặn bấm nhầm (vd đang giao mà huỷ) */

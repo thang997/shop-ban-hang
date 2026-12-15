@@ -18,7 +18,7 @@ export default function LandingLayout({ children }: LayoutProps<"/">) {
           {hotline && (
             <a
               href={`tel:${hotline}`}
-              className="flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-[0_2px_8px_-4px_rgba(22,32,74,0.4)] transition-colors hover:bg-sun-soft"
+              className="flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-hanging-sm transition-colors hover:bg-sun-soft"
             >
               <Phone aria-hidden className="size-4 text-cobalt" />
               {hotline}

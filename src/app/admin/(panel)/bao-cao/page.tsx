@@ -127,7 +127,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/bao-ca
               );
             })}
           </div>
-          <div className="mt-1.5 flex gap-[3px] text-[11px] text-ink-soft tabular-nums">
+          <div className="mt-1.5 flex gap-[3px] text-2xs text-ink-soft tabular-nums">
             {daily.map((d, i) => (
               <span key={d.key} className="flex-1 text-center">
                 {i === daily.length - 1

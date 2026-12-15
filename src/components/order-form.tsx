@@ -134,7 +134,7 @@ export function OrderForm({
       id="dat-hang"
       onSubmit={onSubmit}
       method="post"
-      className="scroll-mt-20 rounded-[32px] bg-white p-5 shadow-[0_18px_40px_-24px_rgba(22,32,74,0.45)] sm:p-7"
+      className="scroll-mt-20 rounded-hero bg-white p-5 shadow-order-form sm:p-7"
     >
       <h2 className="font-display text-3xl leading-none font-bold">Đặt hàng</h2>
       <p className="mt-1.5 text-sm text-ink-soft">Nhận hàng, xem hàng rồi mới trả tiền</p>
@@ -149,7 +149,7 @@ export function OrderForm({
                 <label
                   key={s.code}
                   className={`flex cursor-pointer flex-col items-center rounded-2xl border-2 px-2 py-2.5 text-center transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sun ${
-                    on ? "border-cobalt bg-cobalt text-white" : "border-ink/12 text-ink hover:border-cobalt/50"
+                    on ? "border-cobalt bg-cobalt text-white" : "border-line text-ink hover:border-cobalt"
                   }`}
                 >
                   <input
@@ -189,7 +189,7 @@ export function OrderForm({
                 <label
                   key={p.id}
                   className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sun ${
-                    on ? "border-cobalt bg-paper" : "border-ink/12 hover:border-cobalt/50"
+                    on ? "border-cobalt bg-paper" : "border-line hover:border-cobalt"
                   }`}
                 >
                   <input
@@ -249,7 +249,7 @@ export function OrderForm({
       </fieldset>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato">
+        <p role="alert" className="alert-error mt-4 rounded-2xl font-semibold">
           {error}
         </p>
       )}
@@ -257,7 +257,7 @@ export function OrderForm({
       <button
         type="submit"
         disabled={!ready || submitting || !packageId}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-cobalt py-4 font-display text-xl font-bold text-white shadow-[0_10px_20px_-12px_rgba(35,70,217,0.9)] transition-colors hover:bg-cobalt-deep focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun disabled:opacity-60"
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-cobalt py-4 font-display text-xl font-bold text-white shadow-cta transition-colors hover:bg-cobalt-deep focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun disabled:opacity-60"
       >
         {submitting ? "Đang gửi đơn..." : <>Đặt hàng{selected && <span className="tabular-nums">· {formatVnd(selected.price)}</span>}</>}
       </button>

@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T18:06:35.167Z",
+  "title": "Design System: Shop bán hàng COD (quần áo trẻ em)",
+  "extensions": {
+    "colorMeta": {
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Xanh cobalt",
+        "canonical": "#2346d9"
+      },
+      "cobalt-deep": {
+        "role": "primary",
+        "displayName": "Xanh cobalt sâu",
+        "canonical": "#1a33a8"
+      },
+      "sun": {
+        "role": "secondary",
+        "displayName": "Vàng nắng",
+        "canonical": "#ffc83d"
+      },
+      "sun-soft": {
+        "role": "secondary",
+        "displayName": "Vàng kem",
+        "canonical": "#fff1c4"
+      },
+      "tomato": {
+        "role": "tertiary",
+        "displayName": "Đỏ cà chua",
+        "canonical": "#d93a1e"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Giấy",
+        "canonical": "#f3f6ff"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Mực",
+        "canonical": "#16204a"
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Mực nhạt",
+        "canonical": "#4a5378"
+      },
+      "tomato-deep": {
+        "role": "tertiary",
+        "displayName": "Đỏ gạch",
+        "canonical": "#b52d14"
+      },
+      "leaf": {
+        "role": "tertiary",
+        "displayName": "Xanh lá",
+        "canonical": "#1b6e45"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Viền",
+        "canonical": "#868ba1"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Tiêu đề hero landing."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Tiêu đề trang admin, tên sản phẩm."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Tiêu đề khu vực, số tiền, số liệu."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Nội dung, mô tả."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nhãn ô nhập, nút, chip."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Gợi ý, thời gian, tiêu đề cột."
+      },
+      "input": {
+        "displayName": "Input",
+        "purpose": "Chữ trong ô nhập admin."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Chữ thanh điều hướng đáy, nhãn trục biểu đồ; cỡ nhỏ nhất."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px rgb(22 32 74 / 0.06)",
+        "purpose": "Dự phòng cho thẻ nổi nhẹ."
+      },
+      {
+        "name": "hanging",
+        "value": "0 6px 16px -6px rgb(22 32 74 / 0.45)",
+        "purpose": "Thẻ treo giá."
+      },
+      {
+        "name": "hanging-sm",
+        "value": "0 2px 8px -4px rgb(22 32 74 / 0.4)",
+        "purpose": "Nút gọi trên thanh đầu landing."
+      },
+      {
+        "name": "lift",
+        "value": "0 10px 20px -10px rgb(22 32 74 / 0.55)",
+        "purpose": "Ảnh kẹp trên dây phơi."
+      },
+      {
+        "name": "cta",
+        "value": "0 10px 20px -12px rgb(35 70 217 / 0.9)",
+        "purpose": "Nút đặt hàng lớn."
+      },
+      {
+        "name": "order-form",
+        "value": "0 18px 40px -24px rgb(22 32 74 / 0.45)",
+        "purpose": "Khối form đặt hàng landing."
+      }
+    ],
+    "motion": [
+      {
+        "name": "tag-swing",
+        "value": "1.4s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Thẻ treo đung đưa một lần khi mở trang."
+      },
+      {
+        "name": "marquee",
+        "value": "28s linear infinite",
+        "purpose": "Dải lời hứa chạy ngang."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Nút chính",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hành động chính của mỗi khối.",
+      "html": "<button class=\"ds-btn\">Xác nhận</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:0;border-radius:12px;background:#2346d9;color:#fff;font:600 14px 'Be Vietnam Pro',system-ui,sans-serif;transition:background .15s}.ds-btn:hover{background:#1a33a8}.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 4px rgb(35 70 217/.25)}"
+    },
+    {
+      "name": "Nút viền",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Hành động phụ; nút nguy hiểm dùng chữ đỏ.",
+      "html": "<button class=\"ds-btn-outline\">Huỷ</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:1px solid #868ba1;border-radius:12px;background:#fff;color:#16204a;font:500 14px 'Be Vietnam Pro',system-ui,sans-serif}.ds-btn-outline:hover{background:#f3f6ff;border-color:#4a5378}.ds-btn-outline:focus-visible{outline:none;box-shadow:0 0 0 4px rgb(35 70 217/.2)}"
+    },
+    {
+      "name": "Nút nguy hiểm",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Huỷ, hoàn hàng, đánh dấu bom hàng.",
+      "html": "<button class=\"ds-btn-danger\">Huỷ</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:1px solid #868ba1;border-radius:12px;background:#fff;color:#b52d14;font:500 14px 'Be Vietnam Pro',system-ui,sans-serif}.ds-btn-danger:hover{border-color:#d93a1e;background:rgb(217 58 30/.05)}"
+    },
+    {
+      "name": "Ô nhập admin",
+      "kind": "input",
+      "refersTo": "input-admin",
+      "description": "Ô nhập, dropdown, ô nhiều dòng trong admin.",
+      "html": "<label class=\"ds-field\">Mã vận đơn<input class=\"ds-input\" placeholder=\"GHN123456\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font:500 14px 'Be Vietnam Pro',system-ui,sans-serif;color:#16204a}.ds-input{height:44px;padding:0 14px;border:1px solid #868ba1;border-radius:12px;background:#fff;color:#16204a;font:400 15px 'Be Vietnam Pro',system-ui,sans-serif;outline:none}.ds-input:hover{border-color:#4a5378}.ds-input:focus{border-color:#2346d9;box-shadow:0 0 0 4px rgb(35 70 217/.12)}"
+    },
+    {
+      "name": "Chip lọc",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Lọc trạng thái đơn, nhóm hàng.",
+      "html": "<a class=\"ds-chip ds-chip-on\">Tất cả</a> <a class=\"ds-chip\">Mới 3</a>",
+      "css": ".ds-chip{display:inline-block;padding:6px 14px;border-radius:9999px;background:#fff;color:#16204a;font:500 14px 'Be Vietnam Pro',system-ui,sans-serif;text-decoration:none}.ds-chip:hover{background:#fff1c4}.ds-chip-on,.ds-chip-on:hover{background:#2346d9;color:#fff}"
+    },
+    {
+      "name": "Khối",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Khối nội dung trắng trong admin.",
+      "html": "<section class=\"ds-panel\"><strong>Vận chuyển</strong><p>Nội dung khối</p></section>",
+      "css": ".ds-panel{padding:20px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgb(22 32 74/.06);color:#16204a;font:400 14px 'Be Vietnam Pro',system-ui,sans-serif}"
+    },
+    {
+      "name": "Thẻ treo giá",
+      "kind": "custom",
+      "refersTo": "price-cod",
+      "description": "Mác áo treo nghiêng có giá đỏ và giá gốc gạch ngang.",
+      "html": "<div class=\"ds-tag\"><span class=\"ds-hole\"></span><b>189.000đ</b><s>239.000đ</s></div>",
+      "css": ".ds-tag{position:relative;display:inline-flex;flex-direction:column;align-items:center;padding:18px 14px 10px;border-radius:12px 12px 16px 16px;background:#fff;transform:rotate(-5deg);box-shadow:0 6px 16px -6px rgba(22,32,74,.45);font-family:'Be Vietnam Pro',system-ui,sans-serif}.ds-hole{position:absolute;top:6px;width:8px;height:8px;border-radius:50%;background:#f3f6ff;box-shadow:inset 0 0 0 1.5px #16204a}.ds-tag b{font:800 20px 'Baloo 2',sans-serif;color:#d93a1e}.ds-tag s{font-size:12px;color:#4a5378}"
+    },
+    {
+      "name": "Dải lỗi",
+      "kind": "custom",
+      "refersTo": "alert-error",
+      "description": "Thông báo lỗi phía trên form.",
+      "html": "<p class=\"ds-alert\">Chọn sản phẩm và nhập số lượng</p>",
+      "css": ".ds-alert{margin:0;padding:12px 16px;border-radius:12px;background:rgb(217 58 30/.1);color:#b52d14;font:500 14px 'Be Vietnam Pro',system-ui,sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Chiếc mác áo bút sáp",
+    "overview": "Cả hệ thống lấy cảm hứng từ đồ vật quen thuộc của quần áo trẻ em: thẻ treo giá, nhãn dệt khâu viền, dây phơi kẹp gỗ. Landing được phép vui; admin giữ cùng màu và phông nhưng tiết chế, phẳng, ưu tiên thao tác nhanh trên điện thoại.",
+    "keyCharacteristics": [
+      "Điện thoại trước, mọi bố cục xét ở ~375–390px trước.",
+      "Một màu chủ đạo (cobalt) cho hành động; đỏ cà chua chỉ cho tiền và lỗi.",
+      "Bo góc lớn, mềm; khối phẳng, chiều sâu bằng nền tông.",
+      "Số tiền và số lượng luôn dùng số đều nhau, định dạng 189.000đ."
+    ],
+    "rules": [
+      {
+        "name": "Quy tắc Đỏ là tiền",
+        "body": "Đỏ cà chua chỉ xuất hiện ở số tiền, lỗi và cảnh báo.",
+        "section": "colors"
+      },
+      {
+        "name": "Quy tắc Một nút xanh",
+        "body": "Mỗi khối chỉ có một nút cobalt đặc là hành động chính.",
+        "section": "colors"
+      },
+      {
+        "name": "Quy tắc Tiêu đề tròn",
+        "body": "Baloo 2 chỉ dùng cho tiêu đề và con số lớn.",
+        "section": "typography"
+      },
+      {
+        "name": "Quy tắc Admin phẳng",
+        "body": "Trong admin không thêm bóng đổ mới; dùng panel.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do dùng đúng tên màu đã khai báo và độ mờ của chúng.",
+      "Do viết tiền bằng formatVnd và luôn kèm tabular-nums.",
+      "Do giữ vùng bấm tối thiểu 40px (44px cho nút chính trên điện thoại).",
+      "Do dùng biểu tượng lucide-react có aria-hidden khi đi kèm chữ."
+    ],
+    "donts": [
+      "Don't dùng emoji làm biểu tượng.",
+      "Don't dùng chữ gradient, nhãn kiểu eyebrow viết hoa nhỏ phía trên tiêu đề.",
+      "Don't hiện sao đánh giá hay số đã bán không có thật.",
+      "Don't thêm bảng màu Tailwind mặc định (zinc, rose, emerald...) vào phần mới."
+    ]
+  }
+}

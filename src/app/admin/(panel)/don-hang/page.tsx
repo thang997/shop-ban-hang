@@ -83,11 +83,11 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
           type="search"
           aria-label="Tìm đơn"
           placeholder="Mã đơn, số điện thoại hoặc tên khách"
-          className="h-11 w-full rounded-xl border-2 border-ink/10 bg-white pr-3 pl-10 text-sm outline-none focus:border-cobalt"
+          className="admin-input pl-10"
         />
       </form>
 
-      {loi && <p className="rounded-xl bg-tomato/10 px-4 py-3 text-sm font-medium text-tomato">{loi}</p>}
+      {loi && <p role="alert" className="alert-error">{loi}</p>}
 
       {orders.length === 0 ? (
         <p className="rounded-2xl border-2 border-dashed border-ink/12 px-4 py-8 text-center text-sm text-ink-soft">
