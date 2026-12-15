@@ -59,13 +59,13 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="font-display text-3xl leading-none font-bold">Hôm nay</h1>
+        <h1 className="text-xl font-semibold sm:text-2xl">Hôm nay</h1>
         <p className="text-sm text-ink-soft first-letter:uppercase">{today}</p>
       </div>
 
       {typeof loi === "string" && <p role="alert" className="alert-error">{loi}</p>}
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+      <div className="grid grid-cols-3 gap-3 md:gap-6">
         <Queue
           href="/admin/don-hang?trang-thai=NEW"
           icon={PhoneCall}
@@ -94,7 +94,7 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
       {leads.length > 0 && (
         <section aria-labelledby="nho-tu-van">
           <SectionHead id="nho-tu-van" title="Khách nhờ tư vấn" note="Chưa đặt hàng, để lại thông tin" />
-          <ul className="divide-y divide-ink/8 rounded-2xl bg-white">
+          <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
             {leads.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                 <div className="min-w-0 flex-1">
@@ -158,7 +158,7 @@ async function Today({ searchParams }: { searchParams: PageProps<"/admin">["sear
       {lowStock.length > 0 && (
         <section aria-labelledby="sap-het">
           <SectionHead id="sap-het" title="Sắp hết hàng" more={{ href: "/admin/kho", label: "Nhập kho" }} />
-          <ul className="divide-y divide-ink/8 rounded-2xl bg-white">
+          <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
             {lowStock.map((p) => (
               <li key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
                 {p.name}
@@ -210,17 +210,30 @@ function Queue({
   urgent?: boolean;
   warn?: boolean;
 }) {
+  // thẻ số liệu kiểu TailAdmin: ô biểu tượng, nhãn, số lớn
   return (
     <Link
       href={href}
-      className={`rounded-2xl p-3 transition-colors sm:p-4 ${
-        urgent ? "bg-cobalt text-white hover:bg-cobalt-deep" : "bg-white text-ink hover:bg-sun-soft"
-      }`}
+      className="group rounded-2xl border border-gray-200 bg-white p-4 transition-colors hover:border-cobalt/40 sm:p-5"
     >
-      <Icon aria-hidden className={`size-5 ${urgent ? "text-sun" : warn ? "text-tomato" : "text-cobalt"}`} strokeWidth={1.75} />
-      <p className={`mt-2 text-xs leading-tight sm:text-sm ${urgent ? "text-white/85" : "text-ink-soft"}`}>{label}</p>
-      <p className={`font-display text-3xl leading-tight font-bold tabular-nums ${warn && !urgent ? "text-tomato" : ""}`}>{value}</p>
-      <p className={`text-2xs sm:text-xs ${urgent ? "text-white/75" : "text-ink-soft"}`}>{hint}</p>
+      <span
+        className={`grid size-10 place-items-center rounded-xl sm:size-12 ${
+          urgent ? "bg-cobalt text-white" : warn ? "bg-tomato/10 text-tomato-deep" : "bg-gray-100 text-ink"
+        }`}
+      >
+        <Icon aria-hidden className="size-5 sm:size-6" strokeWidth={1.75} />
+      </span>
+      <p className="mt-4 text-xs text-ink-soft sm:mt-5 sm:text-sm">{label}</p>
+      <div className="mt-1 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
+        <p className={`text-2xl font-bold tabular-nums sm:text-3xl ${warn ? "text-tomato-deep" : urgent ? "text-cobalt" : ""}`}>{value}</p>
+        <span
+          className={`rounded-full px-2 py-0.5 text-2xs font-medium sm:text-xs ${
+            urgent ? "bg-sun-soft text-ink" : "bg-gray-100 text-ink-soft"
+          }`}
+        >
+          {hint}
+        </span>
+      </div>
     </Link>
   );
 }
@@ -228,7 +241,7 @@ function Queue({
 function SectionHead({ id, title, note, more }: { id: string; title: string; note?: string; more?: { href: string; label: string } }) {
   return (
     <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <h2 id={id} className="font-display text-xl font-bold">
+      <h2 id={id} className="text-lg font-semibold">
         {title}
         {note && <span className="ml-2 font-sans text-sm font-normal text-ink-soft">{note}</span>}
       </h2>

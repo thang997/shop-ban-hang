@@ -24,6 +24,20 @@
   --ink-soft: #4a5378;
 }
 
+/*
+ * Admin theo bố cục TailAdmin (MIT, github.com/TailAdmin/free-nextjs-admin-dashboard):
+ * nền xám nhạt, thẻ trắng viền mảnh, một phông chữ. Giữ cobalt làm màu chính.
+ * Chỉ đổi biến trong vùng .admin-theme nên landing không bị ảnh hưởng.
+ */
+.admin-theme {
+  --ink: #1d2939;
+  --ink-soft: #667085;
+  --paper: #f9fafb;
+  /* viền ô nhập vẫn đạt 3:1 */
+  --line: #848b9a;
+  --font-display-vn: var(--font-sans-vn);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -50,6 +64,9 @@
   --radius-hero: 32px;
   --aspect-product: 4 / 5;
   --shadow-card: 0 1px 2px rgb(22 32 74 / 0.06);
+  --shadow-theme-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  --shadow-theme-sm: 0 1px 3px 0 rgb(16 24 40 / 0.1), 0 1px 2px 0 rgb(16 24 40 / 0.06);
+  --shadow-theme-lg: 0 12px 16px -4px rgb(16 24 40 / 0.08), 0 4px 6px -2px rgb(16 24 40 / 0.03);
   --shadow-hanging: 0 6px 16px -6px rgb(22 32 74 / 0.45);
   --shadow-hanging-sm: 0 2px 8px -4px rgb(22 32 74 / 0.4);
   --shadow-lift: 0 10px 20px -10px rgb(22 32 74 / 0.55);
@@ -105,7 +122,7 @@ body {
   }
   /* ---------- Bộ điều khiển trong admin ---------- */
   .admin-input {
-    @apply block h-11 w-full rounded-xl border border-line bg-white px-3.5 text-input text-ink transition-colors outline-none placeholder:text-ink-soft/80 hover:border-ink-soft focus:border-cobalt focus:ring-4 focus:ring-cobalt/12 disabled:cursor-not-allowed disabled:bg-paper disabled:text-ink-soft;
+    @apply block h-11 w-full rounded-lg border border-line bg-white px-4 text-sm text-ink shadow-theme-xs transition-colors outline-none placeholder:text-ink-soft/80 hover:border-ink-soft focus:border-cobalt focus:ring-3 focus:ring-cobalt/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-ink-soft disabled:shadow-none;
   }
   textarea.admin-input {
     @apply h-auto min-h-24 py-2.5 leading-relaxed;
@@ -117,16 +134,16 @@ body {
   }
   /* nhãn + ô nhập + gợi ý */
   .field {
-    @apply flex flex-col gap-1.5 text-sm font-medium text-ink;
+    @apply flex flex-col gap-1.5 text-sm font-medium text-gray-700;
   }
   .field-hint {
     @apply text-xs font-normal text-ink-soft;
   }
   .btn {
-    @apply inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-cobalt px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-cobalt-deep focus-visible:ring-4 focus-visible:ring-cobalt/25 focus-visible:outline-none disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-cobalt px-4 text-sm font-medium whitespace-nowrap text-white shadow-theme-xs transition-colors hover:bg-cobalt-deep focus-visible:ring-3 focus-visible:ring-cobalt/30 focus-visible:outline-none disabled:opacity-50;
   }
   .btn-outline {
-    @apply inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-ink-soft hover:bg-paper focus-visible:ring-4 focus-visible:ring-cobalt/20 focus-visible:outline-none disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-medium whitespace-nowrap text-gray-700 shadow-theme-xs transition-colors hover:bg-gray-50 hover:text-ink focus-visible:ring-3 focus-visible:ring-cobalt/20 focus-visible:outline-none disabled:opacity-50;
   }
   /* nút nguy hiểm (huỷ, hoàn hàng): dùng kèm .btn-outline */
   .btn-danger {
@@ -134,20 +151,20 @@ body {
   }
   /* dải thông báo lỗi */
   .alert-error {
-    @apply rounded-xl bg-tomato/10 px-4 py-3 text-sm font-medium text-tomato-deep;
+    @apply rounded-xl border border-tomato/25 bg-tomato/8 px-4 py-3 text-sm font-medium text-tomato-deep;
   }
   .btn-sm {
     @apply h-8 rounded-lg px-3 text-xs;
   }
   .panel {
-    @apply rounded-2xl bg-white p-4 ring-1 ring-ink/6 sm:p-5;
+    @apply rounded-2xl border border-gray-200 bg-white p-5 sm:p-6;
   }
   /* bảng dữ liệu */
   .data-table {
     @apply w-full text-sm;
   }
   .data-table thead {
-    @apply border-b border-ink/8 text-left text-xs text-ink-soft;
+    @apply border-y border-gray-100 text-left text-xs text-ink-soft;
   }
   .data-table th {
     @apply px-4 py-3 font-medium whitespace-nowrap;
@@ -156,7 +173,7 @@ body {
     @apply px-4 py-3 align-middle;
   }
   .data-table tbody tr {
-    @apply border-t border-ink/6 first:border-t-0 hover:bg-paper/60;
+    @apply border-t border-gray-100 first:border-t-0 hover:bg-gray-50;
   }
   /* viền khâu nét đứt như nhãn dệt trên quần áo */
   .stitch {

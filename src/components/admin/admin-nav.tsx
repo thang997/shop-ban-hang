@@ -48,7 +48,7 @@ function BottomNavActive() {
 /** Menu dọc bên trái (máy tính) */
 function SideNavList({ pathname }: { pathname: string }) {
   return (
-    <nav className="flex flex-col gap-1 px-3">
+    <nav className="flex flex-col gap-1">
       {ADMIN_NAV.map(({ href, label, icon: Icon }) => {
         const on = isActive(pathname, href);
         return (
@@ -56,11 +56,11 @@ function SideNavList({ pathname }: { pathname: string }) {
             key={href}
             href={href}
             aria-current={on ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-              on ? "bg-white/15 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"
+            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+              on ? "bg-cobalt/8 text-cobalt" : "text-gray-700 hover:bg-gray-100"
             }`}
           >
-            <Icon aria-hidden className={`size-4.5 ${on ? "text-sun" : ""}`} strokeWidth={1.75} />
+            <Icon aria-hidden className={`size-5 ${on ? "text-cobalt" : "text-gray-500"}`} strokeWidth={1.75} />
             {label}
           </Link>
         );
@@ -72,7 +72,7 @@ function SideNavList({ pathname }: { pathname: string }) {
 /** Thanh điều hướng dính đáy (điện thoại) */
 function BottomNavList({ pathname }: { pathname: string }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-ink/10 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
       {ADMIN_NAV.map(({ href, label, icon: Icon }) => {
         const on = isActive(pathname, href);
         return (

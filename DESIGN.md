@@ -141,7 +141,7 @@ components:
 
 Cả hệ thống lấy cảm hứng từ đồ vật quen thuộc của quần áo trẻ em: thẻ treo giá, nhãn dệt khâu viền, dây phơi kẹp gỗ. Màu như hộp bút sáp: xanh cobalt phủ mảng lớn, vàng nắng làm nền nhấn, đỏ cà chua chỉ dành cho giá và cảnh báo. Chữ tiêu đề tròn, dày (Baloo 2), chữ thân dễ đọc có dấu tiếng Việt chuẩn (Be Vietnam Pro).
 
-Hệ thống có hai bề mặt. **Landing** (thuyết phục) được phép vui: thẻ treo đung đưa, viền khâu nét đứt, dải chạy chữ lời hứa. **Admin** (vận hành) giữ cùng màu và phông nhưng tiết chế: nền giấy xanh nhạt, khối trắng phẳng, nút xanh, không trang trí. Admin dùng nhiều nhất trên điện thoại của chủ shop khi gọi xác nhận đơn.
+Hệ thống có hai bề mặt. **Landing** (thuyết phục) được phép vui: thẻ treo đung đưa, viền khâu nét đứt, dải chạy chữ lời hứa. **Admin** (vận hành) theo bố cục **TailAdmin** (mã nguồn mở MIT, github.com/TailAdmin/free-nextjs-admin-dashboard): nền xám nhạt, thanh bên trắng, thẻ trắng viền xám mảnh, một phông chữ, giữ cobalt làm màu chính. Admin dùng nhiều nhất trên điện thoại của chủ shop khi gọi xác nhận đơn.
 
 Từ chối: bố cục bán hàng mặc định "ảnh trái, form đỏ phải, checklist tick xanh"; sao đánh giá và số đã bán bịa; emoji làm biểu tượng.
 
@@ -157,7 +157,7 @@ Bảng màu bút sáp: một xanh đậm làm xương sống, một vàng ấm l
 
 ### Primary
 - **Xanh cobalt** (#2346d9): nút chính, liên kết, mục điều hướng đang chọn, chip lọc đang chọn, cột biểu đồ hôm nay, viền ô nhập khi đang gõ.
-- **Xanh cobalt sâu** (#1a33a8): trạng thái rê chuột của nút chính, nền thanh bên admin, chân trang landing.
+- **Xanh cobalt sâu** (#1a33a8): trạng thái rê chuột của nút chính, chân trang landing.
 
 ### Secondary
 - **Vàng nắng** (#ffc83d): nền khối hero landing, biểu tượng nhấn trên nền cobalt.
@@ -200,7 +200,7 @@ Khai báo trong `src/lib/order-status.ts`, chỉ dùng màu trên:
 ### Hierarchy
 - **Display** (700, 42px / `text-display`, line-height 0.95): tiêu đề hero landing.
 - **Display nhỏ** (700, 38px / `text-display-sm`, line-height 0.98): tên sản phẩm trên trang chi tiết.
-- **Headline** (700, 30px / `text-3xl`, line-height 1): tiêu đề trang admin.
+- **Headline** (600, 24px / `text-2xl`, điện thoại 20px): tiêu đề trang admin. Admin chỉ dùng phông Be Vietnam Pro, không dùng Baloo.
 - **Title** (700, 20–24px): tiêu đề khu vực, số tiền COD, số liệu ô thống kê.
 - **Body** (400, 15–16px, line-height 1.6): mô tả, nội dung form. Đoạn dài giới hạn 65ch.
 - **Label** (500, 14px): nhãn ô nhập, chữ nút, chip.
@@ -215,7 +215,7 @@ Khai báo trong `src/lib/order-status.ts`, chỉ dùng màu trên:
 
 - Mốc màn hình theo Tailwind: `sm` 640px, `md` 768px, `lg` 1024px.
 - **Landing:** một cột trên điện thoại, lưới sản phẩm 2 cột; từ `md` trang sản phẩm chia hai cột (ảnh 1.1fr, form 1fr, form dính khi cuộn). Thanh đặt hàng dính đáy chỉ trên điện thoại, tự ẩn khi thấy form hoặc chân trang.
-- **Admin:** dưới `md` có thanh trên cùng và thanh điều hướng 5 mục dính đáy (chừa `pb-24`); từ `md` có thanh bên trái rộng 224px. Nội dung giới hạn `max-w-5xl` hoặc `max-w-6xl`, lề `px-4` / `md:px-8`.
+- **Admin:** vùng admin bọc trong lớp `.admin-theme` (đổi mực sang xám #1d2939 / #667085, nền #f9fafb, tắt phông tiêu đề). Dưới `lg` có thanh trên cùng và thanh điều hướng 5 mục dính đáy (chừa `pb-24`); từ `lg` có thanh bên trắng rộng 260px và thanh trên cùng cao 72px có ô tìm đơn. Bảng đơn hàng chỉ hiện từ `xl`, nhỏ hơn dùng thẻ 2 cột.
 - Danh sách đơn: thẻ trên điện thoại, bảng từ `md`. Form nhập kho đứng cạnh bảng từ `lg`.
 - Nhịp khoảng cách: 4 / 8 / 12 / 16 / 24 / 32px; khoảng cách giữa các khu vực trang 24–32px.
 
@@ -225,7 +225,7 @@ Phẳng là mặc định. Chiều sâu đến từ nền tông (giấy → tr�
 
 ### Shadow Vocabulary
 Khai báo trong `@theme` của `globals.css`, dùng bằng lớp `shadow-*`:
-- **Viền khối** (`ring-1 ring-ink/6`, lớp `.panel`): mọi khối trắng trong admin, kể cả thẻ đơn hàng.
+- **Viền khối** (`border border-gray-200`, lớp `.panel`, bo 16px): mọi khối trắng trong admin, kể cả thẻ đơn hàng và thẻ số liệu.
 - **`shadow-card`** (`0 1px 2px rgb(22 32 74 / 0.06)`): dự phòng cho thẻ nổi nhẹ.
 - **`shadow-hanging`** (`0 6px 16px -6px rgb(22 32 74 / 0.45)`): thẻ treo giá.
 - **`shadow-hanging-sm`** (`0 2px 8px -4px rgb(22 32 74 / 0.4)`): nút gọi trên thanh đầu landing.
@@ -234,7 +234,7 @@ Khai báo trong `@theme` của `globals.css`, dùng bằng lớp `shadow-*`:
 - **`shadow-order-form`** (`0 18px 40px -24px rgb(22 32 74 / 0.45)`): khối form đặt hàng landing.
 
 ### Named Rules
-**Quy tắc Admin phẳng.** Trong admin không thêm bóng đổ mới; dùng `panel` (nền trắng + viền 6%).
+**Quy tắc Admin phẳng.** Trong admin không thêm bóng đổ lớn; nút và ô nhập chỉ có bóng rất nhẹ `shadow-theme-xs` như TailAdmin.
 
 ## Shapes
 
@@ -260,7 +260,7 @@ Bo góc lớn và mềm như góc vải. Ô nhập và nút 12px, khối 16px, �
 - **Internal Padding:** 16px, từ `sm` 20px (`.panel`).
 
 ### Inputs / Fields
-- **Style (admin, `.admin-input`):** cao 44px, bo 12px, viền màu Viền, nền trắng, chữ `text-input`, chữ gợi ý mực nhạt 80%. Ô nhiều dòng tự cao; dropdown có mũi tên riêng.
+- **Style (admin, `.admin-input`):** cao 44px, bo 8px, viền màu Viền, nền trắng, chữ 14px, bóng `shadow-theme-xs`, khi chọn viền cobalt + vòng sáng cobalt 20%. Ô nhiều dòng tự cao; dropdown có mũi tên riêng.
 - **Ô tiền (`MoneyInput`):** bàn phím số, số căn phải, chữ "đ" cố định bên phải.
 - **Style (landing, `.input`):** bo 16px, viền 2px, chữ 16px để điện thoại không phóng to.
 - **Focus:** viền cobalt + vòng sáng cobalt 12%.
@@ -268,7 +268,7 @@ Bo góc lớn và mềm như góc vải. Ô nhập và nút 12px, khối 16px, �
 - **Nhãn (`.field`, `.field-hint`):** nhãn 14px đậm vừa ở trên, gợi ý 12px mực nhạt ở dưới.
 
 ### Navigation
-- **Admin máy tính:** thanh bên cobalt sâu, mục đang chọn nền trắng 12%, chữ trắng.
+- **Admin máy tính:** thanh bên trắng viền phải xám, nhãn nhóm "MENU" chữ hoa xám nhạt, mục đang chọn nền cobalt 8% chữ cobalt, mục khác chữ xám đậm rê chuột nền xám 100. Cuối thanh bên có ô "Trang bán hàng".
 - **Admin điện thoại:** thanh đáy 5 cột, biểu tượng + chữ 11px, mục đang chọn màu cobalt.
 - **Landing:** thanh trên dính, tên shop + nút gọi bo tròn.
 
@@ -307,7 +307,7 @@ Dùng cho gói bán và size: mỗi dòng một bộ ô, nút thêm và xoá dò
 - **Mốc màn hình:**
   - dưới 640px: một cột, thẻ thay bảng, thanh dính đáy;
   - `sm` 640px: lưới 2 cột cho form;
-  - `md` 768px: admin có thanh bên, bảng thay thẻ, trang sản phẩm landing chia 2 cột;
+  - `md` 768px: trang sản phẩm landing chia 2 cột; `lg` 1024px: admin có thanh bên; `xl` 1280px: danh sách đơn đổi từ thẻ sang bảng;
   - `lg` 1024px: form nằm cạnh bảng, lưới 2 cột cho thẻ đơn.
 - **Chữ hiển thị:**
   - tiếng Việt thuần, giọng thân thiện và ngắn, xưng "shop", gọi khách là "bạn";

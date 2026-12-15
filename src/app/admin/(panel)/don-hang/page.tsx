@@ -61,7 +61,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <h1 className="font-display text-3xl leading-none font-bold">Đơn hàng</h1>
+      <h1 className="text-xl font-semibold sm:text-2xl">Đơn hàng</h1>
 
       <nav aria-label="Lọc theo trạng thái" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
         <Chip href="/admin/don-hang" active={!status}>
@@ -96,31 +96,31 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
       ) : (
         <>
           {/* điện thoại: thẻ đơn */}
-          <div className="space-y-3 md:hidden">
+          <div className="grid gap-3 lg:grid-cols-2 xl:hidden">
             {orders.map((o) => (
               <OrderCard key={o.id} order={o} back={back} now={now} showStatus={!status} />
             ))}
           </div>
 
           {/* máy tính: bảng */}
-          <div className="hidden overflow-hidden rounded-2xl bg-white md:block">
+          <div className="hidden overflow-x-auto rounded-2xl border border-gray-200 bg-white xl:block">
             <table className="w-full text-sm">
-              <thead className="border-b border-ink/8 text-left text-xs text-ink-soft">
+              <thead className="border-b border-gray-100 text-left text-xs text-ink-soft">
                 <tr>
                   <th className="px-4 py-3 font-medium">Khách</th>
                   <th className="px-4 py-3 font-medium">Sản phẩm</th>
                   <th className="px-4 py-3 text-right font-medium">Thu COD</th>
                   <th className="px-4 py-3 font-medium">Trạng thái</th>
-                  <th className="px-4 py-3 font-medium">Nguồn</th>
+                  <th className="hidden px-4 py-3 font-medium 2xl:table-cell">Nguồn</th>
                   <th className="px-4 py-3 font-medium">Đặt lúc</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ink/6">
+              <tbody className="divide-y divide-gray-100">
                 {orders.map((o) => (
-                  <tr key={o.id} className="align-top hover:bg-paper/60">
+                  <tr key={o.id} className="align-top hover:bg-gray-50">
                     <td className="px-4 py-3">
-                      <Link href={`/admin/don-hang/${o.id}`} className="font-semibold hover:text-cobalt">
+                      <Link href={`/admin/don-hang/${o.id}`} className="font-semibold whitespace-nowrap hover:text-cobalt">
                         {o.shipName}
                       </Link>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
@@ -138,7 +138,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
                       </span>
                       <div className="mt-1 text-xs text-ink-soft">{o.code}</div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-ink-soft">
+                    <td className="hidden max-w-40 px-4 py-3 text-xs break-words text-ink-soft 2xl:table-cell">
                       {[o.utmSource, o.utmCampaign].filter(Boolean).join(" / ") || "—"}
                     </td>
                     <td className="px-4 py-3 text-xs whitespace-nowrap text-ink-soft tabular-nums">{formatDateTime(o.createdAt)}</td>

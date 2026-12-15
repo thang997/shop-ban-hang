@@ -78,7 +78,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/bao-ca
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl leading-none font-bold">Báo cáo</h1>
+        <h1 className="text-xl font-semibold sm:text-2xl">Báo cáo</h1>
         <div className="flex gap-1 rounded-full bg-white p-1">
           {RANGES.map((d) => (
             <Link
@@ -106,7 +106,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/bao-ca
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <section className="rounded-2xl bg-white p-4 sm:p-5" aria-labelledby="dt-ngay">
+        <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6" aria-labelledby="dt-ngay">
           <h2 id="dt-ngay" className="font-semibold">
             Doanh thu thực theo ngày
           </h2>
@@ -140,7 +140,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/bao-ca
           </div>
         </section>
 
-        <section className="rounded-2xl bg-white p-4 sm:p-5" aria-labelledby="chi-phi">
+        <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6" aria-labelledby="chi-phi">
           <h2 id="chi-phi" className="font-semibold">
             Từ doanh thu đến lãi gộp
           </h2>
@@ -173,7 +173,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/bao-ca
         <h2 id="theo-chien-dich" className="mb-2 font-semibold">
           Theo nguồn và chiến dịch quảng cáo
         </h2>
-        <div className="overflow-x-auto rounded-2xl bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
           <table className="w-full min-w-[560px] text-sm">
             <thead className="border-b border-ink/8 text-left text-xs text-ink-soft">
               <tr>
@@ -185,7 +185,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/bao-ca
                 <th className="px-4 py-3 text-right font-medium">Doanh thu thực</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink/6 tabular-nums">
+            <tbody className="divide-y divide-gray-100 tabular-nums">
               {campaignRows.map((c) => (
                 <tr key={`${c.source}|${c.campaign}`}>
                   <td className="px-4 py-3">{c.source}</td>
@@ -213,9 +213,9 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/bao-ca
 
 function Stat({ label, value, hint, warn }: { label: string; value: string; hint: string; warn?: boolean }) {
   return (
-    <div className="rounded-2xl bg-white p-4">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5">
       <p className="text-sm text-ink-soft">{label}</p>
-      <p className={`mt-1 font-display text-3xl leading-none font-bold tabular-nums ${warn ? "text-tomato" : ""}`}>{value}</p>
+      <p className={`mt-2 text-2xl font-bold tabular-nums ${warn ? "text-tomato-deep" : ""}`}>{value}</p>
       <p className="mt-1 text-xs text-ink-soft">{hint}</p>
     </div>
   );
@@ -225,7 +225,7 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
   return (
     <div className="flex justify-between gap-3">
       <dt className={strong ? "font-semibold" : "text-ink-soft"}>{label}</dt>
-      <dd className={`tabular-nums ${strong ? "font-display text-lg font-bold" : ""}`}>{value}</dd>
+      <dd className={`tabular-nums ${strong ? "text-lg font-semibold" : ""}`}>{value}</dd>
     </div>
   );
 }

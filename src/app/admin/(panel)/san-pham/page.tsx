@@ -30,7 +30,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl leading-none font-bold">
+        <h1 className="text-xl font-semibold sm:text-2xl">
           Sản phẩm <span className="text-lg font-semibold text-ink-soft tabular-nums">{products.length}</span>
         </h1>
         <a href="#them" className="btn">
@@ -44,7 +44,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
           Chưa có sản phẩm. Thêm sản phẩm đầu tiên ở form bên dưới.
         </p>
       ) : (
-        <ul className="divide-y divide-ink/6 overflow-hidden rounded-2xl bg-white ring-1 ring-ink/6">
+        <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
           {products.map((p) => (
             <li key={p.id} className={`flex gap-3 p-3 sm:gap-4 sm:p-4 ${p.isActive ? "" : "bg-paper/70"}`}>
               {canUpload ? (
@@ -105,7 +105,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/san-
       )}
 
       <section id="them" className="panel scroll-mt-20" aria-labelledby="them-tieu-de">
-        <h2 id="them-tieu-de" className="font-display text-2xl font-bold">
+        <h2 id="them-tieu-de" className="text-lg font-semibold">
           Thêm sản phẩm
         </h2>
         {typeof loi === "string" && (

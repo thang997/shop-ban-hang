@@ -47,7 +47,7 @@ export function OrderCard({ order: o, back, now, showStatus = false }: { order: 
       <p className="mt-0.5 line-clamp-2 text-xs text-ink-soft">{o.shipAddress}</p>
 
       <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="font-display text-lg font-bold text-tomato tabular-nums">{formatVnd(o.codAmount)}</span>
+        <span className="text-lg font-semibold text-tomato tabular-nums">{formatVnd(o.codAmount)}</span>
         <div className="flex gap-2">
           <a
             href={`tel:${o.shipPhone}`}

@@ -47,7 +47,7 @@ async function OrderDetail({ params, searchParams }: PageProps<"/admin/don-hang/
         Đơn hàng
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-3xl leading-none font-bold tabular-nums">{order.code}</h1>
+        <h1 className="text-xl font-semibold sm:text-2xl tabular-nums">{order.code}</h1>
         <span className={`rounded-full px-3 py-1 text-sm font-medium ${STATUS_COLOR[order.status]}`}>{STATUS_LABEL[order.status]}</span>
       </div>
 
@@ -129,7 +129,7 @@ async function OrderDetail({ params, searchParams }: PageProps<"/admin/don-hang/
           <h2 id="don" className="font-semibold">
             Hàng trong đơn
           </h2>
-          <ul className="mt-3 divide-y divide-ink/6">
+          <ul className="mt-3 divide-y divide-gray-100">
             {order.items.map((i) => (
               <li key={i.id} className="flex justify-between gap-3 py-2 first:pt-0">
                 <span>
@@ -142,7 +142,7 @@ async function OrderDetail({ params, searchParams }: PageProps<"/admin/don-hang/
           </ul>
           <div className="mt-2 flex items-baseline justify-between border-t border-ink/8 pt-3">
             <span className="font-medium">Thu COD</span>
-            <span className="font-display text-2xl font-bold text-tomato tabular-nums">{formatVnd(order.codAmount)}</span>
+            <span className="text-2xl font-semibold text-tomato tabular-nums">{formatVnd(order.codAmount)}</span>
           </div>
           <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs text-ink-soft">
             <dt>Đặt lúc</dt>

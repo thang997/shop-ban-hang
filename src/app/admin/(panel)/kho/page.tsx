@@ -42,14 +42,14 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="font-display text-3xl leading-none font-bold">Kho</h1>
+        <h1 className="text-xl font-semibold sm:text-2xl">Kho</h1>
         <p className="text-sm text-ink-soft">
           Giá trị tồn <b className="font-semibold text-ink tabular-nums">{formatVnd(totalValue)}</b>
         </p>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-ink/6">
+        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
           <table className="data-table">
             <thead>
               <tr>
@@ -154,7 +154,7 @@ async function Stock({ searchParams }: { searchParams: PageProps<"/admin/kho">["
         <h2 id="lich-su" className="mb-3 font-semibold">
           Lịch sử kho <span className="font-normal text-ink-soft">50 lần gần nhất</span>
         </h2>
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-ink/6">
+        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
           <table className="data-table min-w-[560px]">
             <thead>
               <tr>
