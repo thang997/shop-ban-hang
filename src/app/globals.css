@@ -149,6 +149,47 @@ dd {
   select.admin-input option {
     @apply text-ink;
   }
+  @supports (appearance: base-select) {
+    select.admin-input,
+    select.admin-input::picker(select) {
+      appearance: base-select;
+    }
+    select.admin-input {
+      @apply flex items-center bg-none;
+    }
+    select.admin-input::picker-icon {
+      @apply size-4 transition-transform duration-150 motion-reduce:transition-none;
+      content: "";
+      background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23667085%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")
+        no-repeat center;
+    }
+    select.admin-input:open::picker-icon {
+      @apply rotate-180;
+    }
+    select.admin-input:open {
+      @apply border-cobalt ring-3 ring-cobalt/20;
+    }
+    select.admin-input::picker(select) {
+      @apply mt-1.5 max-h-72 rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg;
+    }
+    select.admin-input option {
+      @apply flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-gray-700 transition-colors;
+    }
+    select.admin-input option:hover,
+    select.admin-input option:focus-visible {
+      @apply bg-gray-100 text-ink outline-none;
+    }
+    select.admin-input option:checked {
+      @apply bg-cobalt/8 font-medium text-cobalt;
+    }
+    select.admin-input option::checkmark {
+      @apply order-1 ml-auto text-cobalt;
+    }
+    /* dòng gợi ý "Chọn sản phẩm" không cần hiện trong danh sách */
+    select.admin-input option[value=""]:disabled {
+      @apply hidden;
+    }
+  }
   /* nhãn + ô nhập + gợi ý */
   .field {
     @apply flex flex-col gap-1.5 text-sm font-medium text-gray-700;
@@ -227,19 +268,34 @@ dd {
   }
   /* menu thả xuống */
   .dropdown-panel {
-    @apply z-50 min-w-52 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg;
+    @apply z-50 min-w-56 origin-top-right rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg;
+    animation: dropdown-in 120ms ease-out;
   }
   .dropdown-item {
-    @apply flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-ink focus-visible:bg-gray-100 focus-visible:outline-none;
+    @apply flex h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-start text-sm font-medium whitespace-nowrap text-gray-700 transition-colors hover:bg-gray-100 hover:text-ink focus-visible:bg-gray-100 focus-visible:text-ink focus-visible:outline-none active:bg-gray-200;
   }
   .dropdown-item svg {
-    @apply size-5 shrink-0 text-gray-500;
+    @apply size-[18px] shrink-0 text-gray-400 transition-colors;
+  }
+  .dropdown-item:hover svg,
+  .dropdown-item:focus-visible svg {
+    @apply text-gray-700;
   }
   .dropdown-item-danger {
-    @apply text-red-700 hover:bg-red-50 hover:text-red-700;
+    @apply text-red-700 hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700 active:bg-red-100;
   }
-  .dropdown-item-danger svg {
+  .dropdown-item-danger svg,
+  .dropdown-item-danger:hover svg,
+  .dropdown-item-danger:focus-visible svg {
     @apply text-red-600;
+  }
+  /* vạch ngăn nhóm trong menu (đặt trước mục huỷ) */
+  .dropdown-sep {
+    @apply -mx-1.5 my-1.5 border-gray-100;
+  }
+  /* nút mở menu giữ nền khi menu đang mở */
+  .btn-ghost[aria-expanded="true"] {
+    @apply bg-gray-100 text-ink;
   }
   .panel {
     @apply rounded-2xl border border-gray-200 bg-white p-5 sm:p-6;
@@ -275,6 +331,18 @@ dd {
   }
 }
 
+/* menu thả xuống hiện ra từ góc nút mở */
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* hộp thoại admin hiện ra nhẹ */
 @keyframes modal-in {
   from {
@@ -287,7 +355,8 @@ dd {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  dialog[open] {
+  dialog[open],
+  .dropdown-panel {
     animation: none !important;
   }
 }

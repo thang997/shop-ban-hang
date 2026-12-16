@@ -7,8 +7,8 @@ import {
   PageHeader,
   Pagination,
   TableCard,
-  pageOf,
 } from "@/components/admin/ui";
+import { pageOf } from "@/lib/paging";
 import { requireAdmin } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
 import { formatDateTime, formatVnd } from "@/lib/format";
@@ -28,8 +28,6 @@ const REASON_BADGE: Record<string, string> = {
   ADJUST: "badge-light",
 };
 
-const PER_PAGE = 20;
-
 export default function StockPage({ searchParams }: PageProps<"/admin/kho">) {
   return (
     <Suspense fallback={<p className="text-ink-soft">Đang tải kho...</p>}>
@@ -44,7 +42,8 @@ async function Stock({
   searchParams: PageProps<"/admin/kho">["searchParams"];
 }) {
   await requireAdmin();
-  const { loi, trang } = await searchParams;
+  const sp = await searchParams;
+  const { loi } = sp;
   const [products, totals, moveCount] = await Promise.all([
     db.product.findMany({
       orderBy: { name: "asc" },
@@ -53,7 +52,7 @@ async function Stock({
     db.stockMove.groupBy({ by: ["productId"], _sum: { quantity: true } }),
     db.stockMove.count(),
   ]);
-  const { page, pages, skip, take } = pageOf(trang, moveCount, PER_PAGE);
+  const { page, pages, perPage, skip, take } = pageOf(sp, moveCount);
   const moves = await db.stockMove.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip,
@@ -308,8 +307,8 @@ async function Stock({
             page={page}
             pages={pages}
             total={moveCount}
-            perPage={PER_PAGE}
-            href={(n) => (n > 1 ? `/admin/kho?trang=${n}` : "/admin/kho")}
+            perPage={perPage}
+            path="/admin/kho"
             unit="lần"
           />
         </TableCard>

@@ -198,6 +198,7 @@ export function OrderRowActions({
           <ChatIcon aria-hidden />
           Nhắn Zalo
         </a>
+        {status === OrderStatus.NEW && <hr className="dropdown-sep" />}
         {status === OrderStatus.NEW && (
           <CancelOrder
             id={id}

@@ -261,13 +261,16 @@ Bo góc lớn và mềm như góc vải. Ô nhập và nút 12px, khối 16px, �
 Thẻ `<dialog>` gốc: nền tối 50% + mờ nhẹ, hộp trắng bo 16px, viền xám, bóng `shadow-theme-lg`, nút đóng tròn góc phải, Esc hoặc bấm ra ngoài để đóng, gửi form bên trong thì tự đóng. Cỡ `sm` 448px (xác nhận), `md` 576px, `lg` 768px (form dài, tự cuộn). Nút cuối hộp: `<ModalClose />` ("Thôi") bên trái nút chính. Mọi thao tác huỷ, hoàn, đánh dấu bom hàng phải qua hộp xác nhận.
 
 ### Dropdown (`src/components/admin/dropdown.tsx`)
-Menu nổi định vị theo màn hình (không bị bảng cắt), hộp trắng bo 16px, đệm 8px. Mục dùng `.dropdown-item` (biểu tượng 20px xám + chữ), mục huỷ thêm `.dropdown-item-danger`. Đóng khi bấm ra ngoài, Esc, cuộn trang hoặc chọn một mục.
+Menu nổi định vị theo màn hình (không bị bảng cắt), hộp trắng bo 12px, viền xám 200, đệm 6px, bóng `shadow-theme-lg`, rộng tối thiểu 224px. Hiện ra 120ms từ góc nút mở (mờ dần + phóng nhẹ, tắt khi giảm chuyển động). Mục dùng `.dropdown-item`: cao 40px, biểu tượng 18px xám 400 đậm lên khi rê chuột, nền xám 100 khi rê chuột hoặc chọn bằng phím. Mục huỷ thêm `.dropdown-item-danger` và đặt sau vạch ngăn `<hr className="dropdown-sep" />`. Nút mở giữ nền xám khi menu đang mở; mũi tên (nếu có) xoay 180°. Phím ↓ trên nút mở để mở menu, ↑ ↓ Home End đi giữa các mục, Esc đóng và trả con trỏ về nút mở; bấm ra ngoài, cuộn trang hoặc chọn một mục thì đóng.
+
+### Ô chọn (`select.admin-input`)
+Trình duyệt hỗ trợ `appearance: base-select` (Chrome/Edge 135+) thì danh sách chọn vẽ theo giao diện admin: hộp trắng bo 12px như menu, mục cao 40px, rê chuột nền xám 100, mục đang chọn nền cobalt 8% chữ cobalt có dấu ✓, mũi tên mảnh xoay lên khi mở, ô viền cobalt khi đang mở. Dòng gợi ý trống bị vô hiệu ("Chọn sản phẩm") không hiện trong danh sách. Trình duyệt khác (Safari, Firefox) giữ danh sách gốc của hệ điều hành.
 
 ### Bảng (`TableCard` + `.data-table`)
 Thẻ trắng có tiêu đề 18px + mô tả + nút bên phải, bảng tràn hai mép. Đầu bảng nền xám 50, chữ 12px; ô đệm 16px (từ `sm` 20px). Cột "Thao tác" căn phải: nút bước tiếp + menu "⋯". Trên điện thoại ẩn cột phụ hoặc đổi sang danh sách gọn.
 
-### Phân trang (`Pagination` + `pageOf`, ui.tsx)
-Danh sách dài trong admin phân trang phía server, 20 dòng một trang, tham số `?trang=`, giữ nguyên bộ lọc khi chuyển trang. Thanh nằm cuối thẻ bảng: "Hiển thị 21–40 trong 134 đơn" bên trái, Trước / số trang / Sau bên phải; điện thoại chỉ hiện Trước, `2/7`, Sau. Trang đang xem nền cobalt 8%, `aria-current="page"`. Từ 20 dòng trở xuống thì không hiện.
+### Phân trang (`Pagination` trong ui.tsx, `pageOf`/`pageHref` trong `src/lib/paging.ts`)
+Danh sách dài trong admin phân trang phía server. Tham số `?trang=` (trang hiện tại) và `?so=` (số dòng mỗi trang: 10, 20, 50, 100; mặc định 20). Chuyển trang, đổi số dòng, đổi tab lọc và tìm kiếm đều giữ nguyên các tham số còn lại. Thanh nằm cuối thẻ bảng: bên trái ô chọn số dòng "20 / trang" + "21–40 trong 134 đơn"; bên phải Trước / số trang / Sau, trang hiện tại nền cobalt đặc chữ trắng, `aria-current="page"`. Điện thoại: Trước, "Trang 2/7", Sau. Đổi số dòng thì giữ dòng đầu tiên đang xem trong khung. Từ 10 dòng trở xuống thì không hiện thanh.
 
 ### Biểu tượng (`src/components/admin/icons.tsx`)
 Bộ biểu tượng TailAdmin (MIT) cho toàn admin, nét 1.5, cỡ 20–24px. Landing vẫn dùng `lucide-react`.
@@ -318,7 +321,7 @@ Dùng cho gói bán và size: mỗi dòng một bộ ô, nút thêm và xoá dò
 - **Chỉ dùng giá trị đã khai báo.** Màu, cỡ chữ, khoảng cách, bo góc lấy từ phần đầu tệp này. Không viết mã màu, `text-[13px]`, `rounded-[20px]` hay bóng đổ tự chế; cần giá trị mới thì thêm vào đây trước.
 - **Tái sử dụng trước khi tạo mới.**
   - Kiểu chung trong `src/app/globals.css`: `.btn`, `.btn-outline`, `.btn-ghost`, `.btn-danger`, `.btn-destructive`, `.btn-sm`, `.btn-xs`, `.btn-icon`, `.badge-*`, `.dropdown-item`, `.table-card`, `.admin-input`, `.field`, `.field-hint`, `.panel`, `.data-table`, `.alert-error`, `.input` (landing), `.stitch`.
-  - Thành phần admin trong `src/components/admin/`: `PageHeader`, `Card`, `TableCard`, `StatusBadge`, `Empty`, `Pagination`, `pageOf` (ui.tsx), `Modal`, `ModalClose`, `Dropdown`, các biểu tượng trong icons.tsx, `OrderCard`, `OrderRowActions`, `CancelOrder`, `RiskTags`, `RowsEditor`, `MoneyInput`, `SideNav`, `BottomNav`.
+  - Thành phần admin trong `src/components/admin/`: `PageHeader`, `Card`, `TableCard`, `StatusBadge`, `Empty`, `Pagination` (ui.tsx), `pageOf`/`pageHref` (`src/lib/paging.ts`), `Modal`, `ModalClose`, `Dropdown`, các biểu tượng trong icons.tsx, `OrderCard`, `OrderRowActions`, `CancelOrder`, `RiskTags`, `RowsEditor`, `MoneyInput`, `SideNav`, `BottomNav`.
   - Thành phần landing trong `src/components/landing/`: `HangTag`, `WovenLabel`, `PromiseRow`, `StickyOrderBar`; nội dung cam kết, 3 bước đặt hàng và câu hỏi thường gặp lấy từ `SHOP_FACTS`, `ORDER_STEPS`, `FAQ` trong `src/lib/product-display.ts`; form đặt hàng `src/components/order-form.tsx`; ô ảnh `src/components/image-upload.tsx`.
   - Nhãn và màu trạng thái đơn lấy từ `src/lib/order-status.ts`.
 - **Trạng thái bắt buộc** cho mỗi thành phần tương tác:

@@ -21,15 +21,13 @@ import {
   PageHeader,
   Pagination,
   TableCard,
-  pageOf,
 } from "@/components/admin/ui";
+import { pageOf } from "@/lib/paging";
 import { ImageUpload } from "@/components/image-upload";
 import { requireAdmin } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
 import { formatVnd } from "@/lib/format";
 import { isStorageConfigured } from "@/lib/storage";
-
-const PER_PAGE = 20;
 
 export default function ProductsPage({
   searchParams,
@@ -47,7 +45,8 @@ async function Products({
   searchParams: PageProps<"/admin/san-pham">["searchParams"];
 }) {
   await requireAdmin();
-  const { loi, trang } = await searchParams;
+  const sp = await searchParams;
+  const { loi } = sp;
   const [total, categoryRows] = await Promise.all([
     db.product.count(),
     db.product.findMany({
@@ -57,7 +56,7 @@ async function Products({
       orderBy: { category: "asc" },
     }),
   ]);
-  const { page, pages, skip, take } = pageOf(trang, total, PER_PAGE);
+  const { page, pages, perPage, skip, take } = pageOf(sp, total);
   const products = await db.product.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip,
@@ -453,8 +452,8 @@ async function Products({
               page={page}
               pages={pages}
               total={total}
-              perPage={PER_PAGE}
-              href={(n) => (n > 1 ? `/admin/san-pham?trang=${n}` : "/admin/san-pham")}
+              perPage={perPage}
+              path="/admin/san-pham"
               unit="sản phẩm"
             />
           </>

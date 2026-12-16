@@ -54,20 +54,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="ml-auto">
             <Dropdown
               label="Tài khoản"
-              triggerClassName="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 text-sm font-medium text-gray-700 hover:bg-gray-100"
+              triggerClassName="group flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 aria-expanded:bg-gray-100"
               trigger={
                 <>
-                  <span className="grid size-9 place-items-center rounded-full bg-gray-100 font-semibold text-ink lg:size-10">{initial}</span>
+                  <span className="grid size-9 place-items-center rounded-full bg-cobalt/8 font-semibold text-cobalt lg:size-10">{initial}</span>
                   <span className="hidden sm:inline">Chủ shop</span>
-                  <ChevronDownIcon aria-hidden className="size-5 text-gray-500" />
+                  <ChevronDownIcon aria-hidden className="size-5 text-gray-500 transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none" />
                 </>
               }
             >
-              <div className="border-b border-gray-200 px-3 pt-1 pb-3">
+              <div className="px-3 pt-1.5 pb-2">
                 <p className="text-sm font-medium text-ink">Chủ shop</p>
                 <p className="text-xs text-ink-soft">{shopName}</p>
               </div>
-              <div className="pt-2">
+              <hr className="dropdown-sep" />
+              <div>
                 <Link href="/" target="_blank" className="dropdown-item">
                   <GlobeIcon aria-hidden />
                   Xem trang bán hàng

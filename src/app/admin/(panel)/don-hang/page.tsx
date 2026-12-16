@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SearchIcon } from "@/components/admin/icons";
 import { OrderCard, OrderRowActions, RiskTags } from "@/components/admin/order-card";
-import { Empty, PageHeader, Pagination, StatusBadge, pageOf } from "@/components/admin/ui";
+import { Empty, PageHeader, Pagination, StatusBadge } from "@/components/admin/ui";
+import { DEFAULT_PAGE_SIZE, pageHref, pageOf } from "@/lib/paging";
 import { requireAdmin } from "@/lib/admin-guard";
 import { orderCardInclude } from "@/lib/admin-orders";
 import { db } from "@/lib/db";
@@ -29,7 +30,6 @@ export default function OrdersPage({ searchParams }: PageProps<"/admin/don-hang"
 }
 
 const nowMs = () => Date.now();
-const PER_PAGE = 20;
 
 async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-hang">["searchParams"] }) {
   await requireAdmin();
@@ -53,7 +53,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
     db.order.count({ where }),
     db.order.groupBy({ by: ["status"], _count: true }),
   ]);
-  const { page, pages, skip, take } = pageOf(sp.trang, total, PER_PAGE);
+  const { page, pages, perPage, skip, take } = pageOf(sp, total);
   const orders = await db.order.findMany({
     where,
     // đơn mới: cũ nhất trước (gọi lần lượt); còn lại: mới nhất trước
@@ -63,15 +63,9 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
     include: orderCardInclude,
   });
   const countOf = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
-  const hrefFor = (n: number) => {
-    const p = new URLSearchParams();
-    if (status) p.set("trang-thai", status);
-    if (q) p.set("q", q);
-    if (n > 1) p.set("trang", String(n));
-    return `/admin/don-hang${p.size ? `?${p}` : ""}`;
-  };
+  const keep = { "trang-thai": status, q: q || undefined };
   // bấm nút xử lý nhanh xong thì quay về đúng trang đang xem
-  const back = hrefFor(page);
+  const back = pageHref("/admin/don-hang", keep, page, perPage);
 
   return (
     <div className="mx-auto max-w-(--breakpoint-2xl)">
@@ -83,11 +77,11 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
         <div className="flex flex-col gap-4 px-4 py-4 sm:px-5 2xl:flex-row 2xl:items-center 2xl:justify-between">
           <nav aria-label="Lọc theo trạng thái" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
             <div className="inline-flex gap-0.5 rounded-lg bg-gray-100 p-0.5">
-              <Tab href="/admin/don-hang" active={!status}>
+              <Tab href={pageHref("/admin/don-hang", {}, 1, perPage)} active={!status}>
                 Tất cả
               </Tab>
               {ALL_STATUSES.map((s) => (
-                <Tab key={s} href={`/admin/don-hang?trang-thai=${s}`} active={status === s}>
+                <Tab key={s} href={pageHref("/admin/don-hang", { "trang-thai": s }, 1, perPage)} active={status === s}>
                   {CHIP_LABEL[s]} <span className="tabular-nums text-ink-soft">{countOf(s)}</span>
                 </Tab>
               ))}
@@ -95,6 +89,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
           </nav>
           <form className="relative w-full sm:max-w-sm 2xl:max-w-xs">
             {status && <input type="hidden" name="trang-thai" value={status} />}
+            {perPage !== DEFAULT_PAGE_SIZE && <input type="hidden" name="so" value={perPage} />}
             <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-gray-400" />
             <input
               name="q"
@@ -181,7 +176,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
             </div>
           </>
         )}
-        <Pagination page={page} pages={pages} total={total} perPage={PER_PAGE} href={hrefFor} unit="đơn" />
+        <Pagination path="/admin/don-hang" keep={keep} page={page} pages={pages} perPage={perPage} total={total} unit="đơn" />
       </section>
     </div>
   );

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ChevronDownIcon } from "@/components/admin/icons";
 import type { OrderStatus } from "@/generated/prisma/enums";
+import { PageSizeSelect } from "@/components/admin/page-size";
 import { STATUS_BADGE, STATUS_LABEL } from "@/lib/order-status";
+import { PAGE_SIZES, pageHref } from "@/lib/paging";
 
 /** Tiêu đề trang + đường dẫn (breadcrumb) kiểu TailAdmin */
 export function PageHeader({
@@ -134,17 +136,6 @@ export function TableCard({
   );
 }
 
-/**
- * Đọc ?trang= và tính skip/take cho Prisma. Trang ngoài phạm vi thì kẹp về
- * trang hợp lệ gần nhất (vd xoá bớt dữ liệu khi đang ở trang cuối).
- */
-export function pageOf(raw: unknown, total: number, perPage: number) {
-  const pages = Math.max(1, Math.ceil(total / perPage));
-  const n = Number(typeof raw === "string" ? raw : 1);
-  const page = Number.isInteger(n) ? Math.min(Math.max(n, 1), pages) : 1;
-  return { page, pages, skip: (page - 1) * perPage, take: perPage };
-}
-
 /** Các số trang cần hiện: 1 … 4 5 6 … 12 */
 function pageList(page: number, pages: number): (number | "…")[] {
   const keep = new Set([1, pages, page - 1, page, page + 1]);
@@ -157,59 +148,89 @@ function pageList(page: number, pages: number): (number | "…")[] {
 }
 
 /**
- * Thanh phân trang kiểu TailAdmin: "Hiển thị 21–40 trong 134" bên trái,
- * Trước / số trang / Sau bên phải. Điện thoại chỉ hiện Trước, "2/7", Sau.
+ * Thanh phân trang kiểu TailAdmin, nằm cuối thẻ bảng.
+ * Trái: chọn số dòng mỗi trang + "21–40 trong 134 đơn".
+ * Phải: Trước / số trang (trang hiện tại tô cobalt) / Sau + "Trang 2/7".
+ * Điện thoại: chỉ Trước, "2/7", Sau.
  */
 export function Pagination({
+  path,
+  keep = {},
   page,
   pages,
-  total,
   perPage,
-  href,
+  total,
   unit = "dòng",
 }: {
+  path: string;
+  /** bộ lọc cần giữ khi chuyển trang, vd { "trang-thai": "NEW", q: "0912" } */
+  keep?: Record<string, string | undefined>;
   page: number;
   pages: number;
-  total: number;
   perPage: number;
-  /** tạo đường dẫn tới trang n (giữ nguyên bộ lọc đang dùng) */
-  href: (n: number) => string;
+  total: number;
   unit?: string;
 }) {
-  if (total <= perPage) return null;
+  // ít hơn cỡ trang nhỏ nhất thì không cần thanh này
+  if (total <= PAGE_SIZES[0]) return null;
+  const href = (n: number) => pageHref(path, keep, n, perPage);
   const from = (page - 1) * perPage + 1;
   const to = Math.min(page * perPage, total);
+  const arrow = (dir: "prev" | "next") => (
+    <ChevronDownIcon
+      aria-hidden
+      className={`size-4 ${dir === "prev" ? "rotate-90" : "-rotate-90"}`}
+    />
+  );
   const step = (n: number, label: string, dir: "prev" | "next") =>
     n < 1 || n > pages ? (
-      <span aria-disabled className="btn-outline btn-sm pointer-events-none opacity-50">
-        {dir === "prev" && <ChevronDownIcon aria-hidden className="size-4 rotate-90" />}
+      <span
+        aria-disabled="true"
+        className="btn-outline btn-sm pointer-events-none px-2.5 opacity-50 sm:px-3.5"
+      >
+        {dir === "prev" && arrow(dir)}
         <span className="hidden sm:inline">{label}</span>
-        {dir === "next" && <ChevronDownIcon aria-hidden className="size-4 -rotate-90" />}
+        {dir === "next" && arrow(dir)}
       </span>
     ) : (
-      <Link href={href(n)} rel={dir} aria-label={label} className="btn-outline btn-sm">
-        {dir === "prev" && <ChevronDownIcon aria-hidden className="size-4 rotate-90" />}
+      <Link
+        href={href(n)}
+        rel={dir}
+        aria-label={`${label} (trang ${n})`}
+        className="btn-outline btn-sm px-2.5 sm:px-3.5"
+      >
+        {dir === "prev" && arrow(dir)}
         <span className="hidden sm:inline">{label}</span>
-        {dir === "next" && <ChevronDownIcon aria-hidden className="size-4 -rotate-90" />}
+        {dir === "next" && arrow(dir)}
       </Link>
     );
 
   return (
     <nav
       aria-label="Phân trang"
-      className="flex items-center justify-between gap-3 border-t border-gray-100 px-4 py-3 sm:px-5"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 px-4 py-3 sm:px-5"
     >
-      <p className="text-sm text-ink-soft tabular-nums">
-        <span className="hidden sm:inline">Hiển thị </span>
-        <b className="font-medium text-ink">
-          {from}–{to}
-        </b>{" "}
-        trong {total} {unit}
-      </p>
+      <div className="flex items-center gap-3">
+        <PageSizeSelect
+          path={path}
+          keep={keep}
+          perPage={perPage}
+          firstIndex={from - 1}
+        />
+        <p className="text-sm text-ink-soft tabular-nums">
+          <b className="font-medium text-ink">
+            {from}–{to}
+          </b>{" "}
+          trong {total} {unit}
+        </p>
+      </div>
       <div className="flex items-center gap-1.5">
         {step(page - 1, "Trước", "prev")}
-        <span className="px-1 text-sm text-ink-soft tabular-nums sm:hidden">
-          {page}/{pages}
+        <span
+          aria-current="page"
+          className="px-1 text-sm text-ink-soft tabular-nums sm:hidden"
+        >
+          Trang <b className="font-medium text-ink">{page}</b>/{pages}
         </span>
         <ol className="hidden items-center gap-1 sm:flex">
           {pageList(page, pages).map((n, i) =>
@@ -225,8 +246,8 @@ export function Pagination({
                   aria-current={n === page ? "page" : undefined}
                   className={`inline-flex size-9 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors ${
                     n === page
-                      ? "bg-cobalt/8 text-cobalt"
-                      : "text-gray-700 hover:bg-gray-100"
+                      ? "bg-cobalt text-white"
+                      : "text-gray-700 hover:bg-gray-100 active:bg-gray-200"
                   }`}
                 >
                   {n}
