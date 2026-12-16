@@ -124,6 +124,21 @@ dd {
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }
+  /* admin: giữ chỗ thanh cuộn để khoá cuộn không làm trang giật ngang */
+  html:has(.admin-theme) {
+    scrollbar-gutter: stable;
+  }
+  /* đang mở hộp thoại thì trang phía sau đứng yên, chỉ còn một thanh cuộn */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  /* thanh cuộn mảnh trong hộp thoại, menu và danh sách chọn của admin */
+  .admin-theme dialog,
+  .admin-theme ::picker(select) {
+    scrollbar-width: thin;
+    scrollbar-color: #d0d5dd transparent;
+    overscroll-behavior: contain;
+  }
 }
 
 @layer components {
@@ -170,7 +185,7 @@ dd {
       @apply border-cobalt ring-3 ring-cobalt/20;
     }
     select.admin-input::picker(select) {
-      @apply mt-1.5 max-h-72 rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg;
+      @apply mt-1.5 max-h-80 rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg;
     }
     select.admin-input option {
       @apply flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-gray-700 transition-colors;
