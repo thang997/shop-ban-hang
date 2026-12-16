@@ -315,7 +315,7 @@ Dùng cho gói bán và size: mỗi dòng một bộ ô, nút thêm và xoá dò
 - **Tái sử dụng trước khi tạo mới.**
   - Kiểu chung trong `src/app/globals.css`: `.btn`, `.btn-outline`, `.btn-ghost`, `.btn-danger`, `.btn-destructive`, `.btn-sm`, `.btn-xs`, `.btn-icon`, `.badge-*`, `.dropdown-item`, `.table-card`, `.admin-input`, `.field`, `.field-hint`, `.panel`, `.data-table`, `.alert-error`, `.input` (landing), `.stitch`.
   - Thành phần admin trong `src/components/admin/`: `PageHeader`, `Card`, `TableCard`, `StatusBadge`, `Empty` (ui.tsx), `Modal`, `ModalClose`, `Dropdown`, các biểu tượng trong icons.tsx, `OrderCard`, `OrderRowActions`, `CancelOrder`, `RiskTags`, `RowsEditor`, `MoneyInput`, `SideNav`, `BottomNav`.
-  - Thành phần landing trong `src/components/landing/`: `HangTag`, `WovenLabel`, `PromiseMarquee`, `PromiseRow`, `StickyOrderBar`; form đặt hàng `src/components/order-form.tsx`; ô ảnh `src/components/image-upload.tsx`.
+  - Thành phần landing trong `src/components/landing/`: `HangTag`, `WovenLabel`, `PromiseRow`, `StickyOrderBar`; nội dung cam kết, 3 bước đặt hàng và câu hỏi thường gặp lấy từ `SHOP_FACTS`, `ORDER_STEPS`, `FAQ` trong `src/lib/product-display.ts`; form đặt hàng `src/components/order-form.tsx`; ô ảnh `src/components/image-upload.tsx`.
   - Nhãn và màu trạng thái đơn lấy từ `src/lib/order-status.ts`.
 - **Trạng thái bắt buộc** cho mỗi thành phần tương tác:
   - bình thường, rê chuột, tập trung bằng bàn phím (vòng sáng cobalt);

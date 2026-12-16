@@ -72,17 +72,8 @@
   --shadow-lift: 0 10px 20px -10px rgb(22 32 74 / 0.55);
   --shadow-cta: 0 10px 20px -12px rgb(35 70 217 / 0.9);
   --shadow-order-form: 0 18px 40px -24px rgb(22 32 74 / 0.45);
-  --animate-marquee: marquee 28s linear infinite;
   --animate-tag-swing: tag-swing 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
   /* thẻ treo giá đung đưa nhẹ một lần khi trang mở rồi đứng yên */
   @keyframes tag-swing {
     0% {
@@ -109,8 +100,19 @@ body {
   color: var(--ink);
 }
 
+/* chữ tiếng Việt: tiêu đề chia dòng đều, đoạn văn không để một từ lẻ ở dòng cuối */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
   .animate-tag-swing {
     animation: none;
   }
