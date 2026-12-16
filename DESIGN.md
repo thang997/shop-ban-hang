@@ -173,7 +173,7 @@ Bảng màu bút sáp: một xanh đậm làm xương sống, một vàng ấm l
 - **Mực nhạt** (#4a5378): chữ phụ, gợi ý, tiêu đề cột bảng.
 - **Giấy** (#f3f6ff): nền trang, nền nhóm ô, rê chuột dòng bảng.
 - **Trắng** (#ffffff): mặt khối, thẻ, ô nhập.
-- **Viền** (#868ba1): viền ô nhập và nút viền. Đạt 3,4:1 trên trắng, 3,1:1 trên giấy.
+- **Viền** (#868ba1): viền ô nhập và nút viền ở landing. Đạt 3,4:1 trên trắng, 3,1:1 trên giấy. Trong admin `.admin-theme` đổi thành xám 300 (#d0d5dd) như TailAdmin; nhãn luôn nằm trên ô nên không dựa vào viền để nhận ra ô.
 
 ### Màu trạng thái đơn
 Khai báo trong `STATUS_BADGE` (`src/lib/order-status.ts`), hiện bằng `<StatusBadge>`. Theo nhãn nhạt của TailAdmin:
@@ -246,11 +246,12 @@ Bo góc lớn và mềm như góc vải. Ô nhập và nút 12px, khối 16px, �
 ### Buttons
 - **Shape:** bo 8px (`rounded-lg`), cao 40px; `.btn-sm` 36px, `.btn-xs` 32px (nút trong dòng bảng), `.btn-lg` 44px.
 - **Primary (`.btn`):** nền cobalt, chữ trắng 14px vừa, bóng `shadow-theme-xs`.
-- **Hover / Focus:** rê chuột chuyển cobalt sâu; tập trung bằng bàn phím có vòng sáng cobalt.
-- **Outline (`.btn-outline`):** nền trắng, viền xám, rê chuột nền xám 50.
-- **Ghost (`.btn-ghost`):** không nền, rê chuột nền xám 100; dùng cho nút "⋯" mở menu.
+- **Hover / Focus:** rê chuột chuyển cobalt sâu và bóng `shadow-theme-sm`; tập trung bằng bàn phím có vòng sáng cobalt.
+- **Nhấn / Vô hiệu:** mọi nút lún 1px khi nhấn (tắt khi người dùng giảm chuyển động), chuyển màu 150ms; vô hiệu mờ 50% và không phản hồi rê chuột. Mọi nút bấm được có con trỏ bàn tay (`@layer base`, vì Tailwind 4 bỏ mặc định này).
+- **Outline (`.btn-outline`):** nền trắng, viền xám 300; rê chuột viền xám 400 + nền xám 100, nhấn nền xám 200.
+- **Ghost (`.btn-ghost`):** không nền, rê chuột nền xám 100, nhấn xám 200; dùng cho nút "⋯" mở menu.
 - **Chỉ biểu tượng (`.btn-icon`):** vuông 40px, ghép với `.btn-outline` hoặc `.btn-ghost`; luôn có `aria-label`.
-- **Nguy hiểm (`.btn-outline .btn-danger`):** nút viền chữ đỏ để mở hộp thoại Huỷ, Hoàn hàng, Đánh dấu bom hàng.
+- **Nguy hiểm (`.btn-outline .btn-danger`):** nút viền chữ đỏ để mở hộp thoại Huỷ, Hoàn hàng, Đánh dấu bom hàng; rê chuột nền đỏ 8%, viền đỏ nhạt.
 - **Xác nhận nguy hiểm (`.btn-destructive`):** nền đỏ đặc, chỉ dùng cho nút xác nhận bên trong hộp thoại.
 
 ### Badges
@@ -265,6 +266,9 @@ Menu nổi định vị theo màn hình (không bị bảng cắt), hộp trắn
 ### Bảng (`TableCard` + `.data-table`)
 Thẻ trắng có tiêu đề 18px + mô tả + nút bên phải, bảng tràn hai mép. Đầu bảng nền xám 50, chữ 12px; ô đệm 16px (từ `sm` 20px). Cột "Thao tác" căn phải: nút bước tiếp + menu "⋯". Trên điện thoại ẩn cột phụ hoặc đổi sang danh sách gọn.
 
+### Phân trang (`Pagination` + `pageOf`, ui.tsx)
+Danh sách dài trong admin phân trang phía server, 20 dòng một trang, tham số `?trang=`, giữ nguyên bộ lọc khi chuyển trang. Thanh nằm cuối thẻ bảng: "Hiển thị 21–40 trong 134 đơn" bên trái, Trước / số trang / Sau bên phải; điện thoại chỉ hiện Trước, `2/7`, Sau. Trang đang xem nền cobalt 8%, `aria-current="page"`. Từ 20 dòng trở xuống thì không hiện.
+
 ### Biểu tượng (`src/components/admin/icons.tsx`)
 Bộ biểu tượng TailAdmin (MIT) cho toàn admin, nét 1.5, cỡ 20–24px. Landing vẫn dùng `lucide-react`.
 
@@ -278,8 +282,8 @@ Nhóm nút trên nền xám 100 bo 8px; mục đang chọn nền trắng, bóng 
 - **Internal Padding:** 16px, từ `sm` 20px (`.panel`).
 
 ### Inputs / Fields
-- **Style (admin, `.admin-input`):** cao 44px, bo 8px, viền màu Viền, nền trắng, chữ 14px, bóng `shadow-theme-xs`, khi chọn viền cobalt + vòng sáng cobalt 20%. Ô nhiều dòng tự cao; dropdown có mũi tên riêng.
-- **Ô tiền (`MoneyInput`):** bàn phím số, số căn phải, chữ "đ" cố định bên phải.
+- **Style (admin, `.admin-input`):** cao 44px, bo 8px, viền xám 300, rê chuột viền xám 400, nền trắng, chữ 14px, bóng `shadow-theme-xs`, khi chọn viền cobalt + vòng sáng cobalt 20%. Chữ gợi ý xám 400, phải nhạt hẳn so với chữ thật. Ô nhiều dòng tự cao; dropdown có mũi tên riêng, ô chọn bắt buộc chưa chọn thì chữ xám 400.
+- **Ô tiền (`MoneyInput`):** bàn phím số, tự chèn dấu chấm hàng nghìn khi gõ (`189.000`), giữ đúng vị trí con trỏ, số căn phải, chữ "đ" cố định bên phải. Server bỏ dấu chấm khi đọc. Không dùng `<input>` thường cho tiền.
 - **Style (landing, `.input`):** bo 16px, viền 2px, chữ 16px để điện thoại không phóng to.
 - **Focus:** viền cobalt + vòng sáng cobalt 12%.
 - **Error / Disabled:** lỗi hiện bằng `.alert-error` (nền đỏ 10%, chữ đỏ gạch, `role="alert"`) phía trên form; vô hiệu nền giấy, chữ mực nhạt.
@@ -314,7 +318,7 @@ Dùng cho gói bán và size: mỗi dòng một bộ ô, nút thêm và xoá dò
 - **Chỉ dùng giá trị đã khai báo.** Màu, cỡ chữ, khoảng cách, bo góc lấy từ phần đầu tệp này. Không viết mã màu, `text-[13px]`, `rounded-[20px]` hay bóng đổ tự chế; cần giá trị mới thì thêm vào đây trước.
 - **Tái sử dụng trước khi tạo mới.**
   - Kiểu chung trong `src/app/globals.css`: `.btn`, `.btn-outline`, `.btn-ghost`, `.btn-danger`, `.btn-destructive`, `.btn-sm`, `.btn-xs`, `.btn-icon`, `.badge-*`, `.dropdown-item`, `.table-card`, `.admin-input`, `.field`, `.field-hint`, `.panel`, `.data-table`, `.alert-error`, `.input` (landing), `.stitch`.
-  - Thành phần admin trong `src/components/admin/`: `PageHeader`, `Card`, `TableCard`, `StatusBadge`, `Empty` (ui.tsx), `Modal`, `ModalClose`, `Dropdown`, các biểu tượng trong icons.tsx, `OrderCard`, `OrderRowActions`, `CancelOrder`, `RiskTags`, `RowsEditor`, `MoneyInput`, `SideNav`, `BottomNav`.
+  - Thành phần admin trong `src/components/admin/`: `PageHeader`, `Card`, `TableCard`, `StatusBadge`, `Empty`, `Pagination`, `pageOf` (ui.tsx), `Modal`, `ModalClose`, `Dropdown`, các biểu tượng trong icons.tsx, `OrderCard`, `OrderRowActions`, `CancelOrder`, `RiskTags`, `RowsEditor`, `MoneyInput`, `SideNav`, `BottomNav`.
   - Thành phần landing trong `src/components/landing/`: `HangTag`, `WovenLabel`, `PromiseRow`, `StickyOrderBar`; nội dung cam kết, 3 bước đặt hàng và câu hỏi thường gặp lấy từ `SHOP_FACTS`, `ORDER_STEPS`, `FAQ` trong `src/lib/product-display.ts`; form đặt hàng `src/components/order-form.tsx`; ô ảnh `src/components/image-upload.tsx`.
   - Nhãn và màu trạng thái đơn lấy từ `src/lib/order-status.ts`.
 - **Trạng thái bắt buộc** cho mỗi thành phần tương tác:

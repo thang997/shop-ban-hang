@@ -3,7 +3,12 @@ import { importStock } from "@/app/admin/actions";
 import { DownloadIcon, UploadIcon } from "@/components/admin/icons";
 import { Modal, ModalClose } from "@/components/admin/modal";
 import { MoneyInput } from "@/components/admin/money-input";
-import { PageHeader, TableCard } from "@/components/admin/ui";
+import {
+  PageHeader,
+  Pagination,
+  TableCard,
+  pageOf,
+} from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
 import { formatDateTime, formatVnd } from "@/lib/format";
@@ -23,6 +28,8 @@ const REASON_BADGE: Record<string, string> = {
   ADJUST: "badge-light",
 };
 
+const PER_PAGE = 20;
+
 export default function StockPage({ searchParams }: PageProps<"/admin/kho">) {
   return (
     <Suspense fallback={<p className="text-ink-soft">Đang tải kho...</p>}>
@@ -37,19 +44,22 @@ async function Stock({
   searchParams: PageProps<"/admin/kho">["searchParams"];
 }) {
   await requireAdmin();
-  const { loi } = await searchParams;
-  const [products, totals, moves] = await Promise.all([
+  const { loi, trang } = await searchParams;
+  const [products, totals, moveCount] = await Promise.all([
     db.product.findMany({
       orderBy: { name: "asc" },
       select: { id: true, name: true, costPrice: true, isActive: true },
     }),
     db.stockMove.groupBy({ by: ["productId"], _sum: { quantity: true } }),
-    db.stockMove.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 50,
-      include: { product: { select: { name: true } } },
-    }),
+    db.stockMove.count(),
   ]);
+  const { page, pages, skip, take } = pageOf(trang, moveCount, PER_PAGE);
+  const moves = await db.stockMove.findMany({
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    skip,
+    take,
+    include: { product: { select: { name: true } } },
+  });
   const stockOf = (id: string) =>
     totals.find((t) => t.productId === id)?._sum.quantity ?? 0;
   const totalValue = products.reduce(
@@ -94,15 +104,10 @@ async function Stock({
           <label className="field">
             Giá vốn mới
             <MoneyInput name="unitCost" placeholder="95000" />
+            <span className="field-hint">Để trống nếu giá không đổi</span>
           </label>
         )}
       </div>
-      {kieu === "nhap" && (
-        <p className="field-hint -mt-3">
-          Giá vốn để trống nếu không đổi. Có giá mới thì báo cáo lãi dùng giá
-          này.
-        </p>
-      )}
       <label className="field">
         Ghi chú
         <input
@@ -254,7 +259,10 @@ async function Stock({
           </table>
         </TableCard>
 
-        <TableCard title="Lịch sử kho" description="50 lần nhập xuất gần nhất">
+        <TableCard
+          title="Lịch sử kho"
+          description="Mọi lần nhập, xuất, hoàn, mới nhất ở trên."
+        >
           <table className="data-table min-w-[620px]">
             <thead>
               <tr>
@@ -296,6 +304,14 @@ async function Stock({
               )}
             </tbody>
           </table>
+          <Pagination
+            page={page}
+            pages={pages}
+            total={moveCount}
+            perPage={PER_PAGE}
+            href={(n) => (n > 1 ? `/admin/kho?trang=${n}` : "/admin/kho")}
+            unit="lần"
+          />
         </TableCard>
       </div>
     </div>

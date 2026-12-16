@@ -33,8 +33,8 @@
   --ink: #1d2939;
   --ink-soft: #667085;
   --paper: #f9fafb;
-  /* viền ô nhập vẫn đạt 3:1 */
-  --line: #848b9a;
+  /* viền xám nhạt kiểu TailAdmin (gray-300); nhãn luôn nằm trên ô nên không dựa vào viền để nhận ra ô */
+  --line: #d0d5dd;
   --font-display-vn: var(--font-sans-vn);
 }
 
@@ -118,13 +118,21 @@ dd {
   }
 }
 
+@layer base {
+  /* Tailwind 4 đặt <button> về con trỏ mũi tên; trả lại bàn tay cho mọi nút bấm được */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
 @layer components {
   .input {
     @apply w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-base text-ink outline-none transition-colors placeholder:text-ink-soft/80 focus:border-cobalt;
   }
   /* ---------- Bộ điều khiển trong admin ---------- */
   .admin-input {
-    @apply block h-11 w-full rounded-lg border border-line bg-white px-4 text-sm text-ink shadow-theme-xs transition-colors outline-none placeholder:text-ink-soft/80 hover:border-ink-soft focus:border-cobalt focus:ring-3 focus:ring-cobalt/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-ink-soft disabled:shadow-none;
+    @apply block h-11 w-full rounded-lg border border-line bg-white px-4 text-sm text-ink shadow-theme-xs transition-colors outline-none placeholder:text-gray-400 hover:border-gray-400 focus:border-cobalt focus:ring-3 focus:ring-cobalt/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-ink-soft disabled:shadow-none;
   }
   textarea.admin-input {
     @apply h-auto min-h-24 py-2.5 leading-relaxed;
@@ -134,6 +142,13 @@ dd {
     background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%234a5378%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E");
     background-position: right 0.85rem center;
   }
+  /* ô chọn bắt buộc chưa chọn: chữ nhạt như chữ gợi ý */
+  select.admin-input:invalid {
+    @apply text-gray-400;
+  }
+  select.admin-input option {
+    @apply text-ink;
+  }
   /* nhãn + ô nhập + gợi ý */
   .field {
     @apply flex flex-col gap-1.5 text-sm font-medium text-gray-700;
@@ -142,14 +157,14 @@ dd {
     @apply text-xs font-normal text-ink-soft;
   }
   .btn {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-cobalt px-4 text-sm font-medium whitespace-nowrap text-white shadow-theme-xs transition-colors hover:bg-cobalt-deep focus-visible:ring-3 focus-visible:ring-cobalt/30 focus-visible:outline-none disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-cobalt px-4 text-sm font-medium whitespace-nowrap text-white shadow-theme-xs hover:bg-cobalt-deep hover:shadow-theme-sm focus-visible:ring-3 focus-visible:ring-cobalt/30 focus-visible:outline-none transition duration-150 ease-out active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none;
   }
   .btn-outline {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-medium whitespace-nowrap text-gray-700 shadow-theme-xs transition-colors hover:bg-gray-50 hover:text-ink focus-visible:ring-3 focus-visible:ring-cobalt/20 focus-visible:outline-none disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-medium whitespace-nowrap text-gray-700 shadow-theme-xs hover:border-gray-400 hover:bg-gray-100 hover:text-ink active:bg-gray-200 focus-visible:ring-3 focus-visible:ring-cobalt/20 focus-visible:outline-none transition duration-150 ease-out active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none;
   }
   /* nút nguy hiểm (huỷ, hoàn hàng): dùng kèm .btn-outline */
   .btn-danger {
-    @apply text-tomato-deep hover:border-tomato hover:bg-tomato/5;
+    @apply text-tomato-deep hover:border-tomato/60 hover:bg-tomato/8 hover:text-tomato-deep active:bg-tomato/15;
   }
   /* dải thông báo lỗi */
   .alert-error {
@@ -169,11 +184,11 @@ dd {
     @apply size-10 shrink-0 px-0!;
   }
   .btn-ghost {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-ink focus-visible:ring-3 focus-visible:ring-cobalt/20 focus-visible:outline-none;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-ink active:bg-gray-200 focus-visible:ring-3 focus-visible:ring-cobalt/20 focus-visible:outline-none transition duration-150 ease-out active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none;
   }
   /* nút đỏ đặc: chỉ cho xác nhận trong hộp thoại huỷ/hoàn */
   .btn-destructive {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-tomato-deep px-4 text-sm font-medium whitespace-nowrap text-white shadow-theme-xs transition-colors hover:bg-tomato focus-visible:ring-3 focus-visible:ring-tomato/30 focus-visible:outline-none;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-tomato-deep px-4 text-sm font-medium whitespace-nowrap text-white shadow-theme-xs hover:bg-tomato hover:shadow-theme-sm focus-visible:ring-3 focus-visible:ring-tomato/30 focus-visible:outline-none transition duration-150 ease-out active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none;
   }
   /* nhãn trạng thái hình viên thuốc (TailAdmin Badge, kiểu nhạt) */
   .badge {

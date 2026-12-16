@@ -16,12 +16,20 @@ import {
 import { Modal, ModalClose } from "@/components/admin/modal";
 import { MoneyInput } from "@/components/admin/money-input";
 import { RowsEditor } from "@/components/admin/rows-editor";
-import { Empty, PageHeader, TableCard } from "@/components/admin/ui";
+import {
+  Empty,
+  PageHeader,
+  Pagination,
+  TableCard,
+  pageOf,
+} from "@/components/admin/ui";
 import { ImageUpload } from "@/components/image-upload";
 import { requireAdmin } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
 import { formatVnd } from "@/lib/format";
 import { isStorageConfigured } from "@/lib/storage";
+
+const PER_PAGE = 20;
 
 export default function ProductsPage({
   searchParams,
@@ -39,15 +47,27 @@ async function Products({
   searchParams: PageProps<"/admin/san-pham">["searchParams"];
 }) {
   await requireAdmin();
-  const { loi } = await searchParams;
+  const { loi, trang } = await searchParams;
+  const [total, categoryRows] = await Promise.all([
+    db.product.count(),
+    db.product.findMany({
+      where: { category: { not: null } },
+      distinct: ["category"],
+      select: { category: true },
+      orderBy: { category: "asc" },
+    }),
+  ]);
+  const { page, pages, skip, take } = pageOf(trang, total, PER_PAGE);
   const products = await db.product.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    skip,
+    take,
     include: { packages: { orderBy: { sortOrder: "asc" } } },
   });
   const canUpload = isStorageConfigured();
-  const categories = [
-    ...new Set(products.map((p) => p.category).filter((c): c is string => !!c)),
-  ];
+  const categories = categoryRows
+    .map((r) => r.category)
+    .filter((c): c is string => !!c);
 
   type P = (typeof products)[number];
   const rowMenu = (p: P) => (
@@ -303,7 +323,7 @@ async function Products({
 
   return (
     <div className="mx-auto max-w-(--breakpoint-2xl)">
-      <PageHeader title="Sản phẩm" count={products.length} />
+      <PageHeader title="Sản phẩm" count={total} />
       {typeof loi === "string" && (
         <p role="alert" className="alert-error mb-4">
           {loi}
@@ -429,6 +449,14 @@ async function Products({
                 ))}
               </tbody>
             </table>
+            <Pagination
+              page={page}
+              pages={pages}
+              total={total}
+              perPage={PER_PAGE}
+              href={(n) => (n > 1 ? `/admin/san-pham?trang=${n}` : "/admin/san-pham")}
+              unit="sản phẩm"
+            />
           </>
         )}
       </TableCard>
@@ -453,7 +481,7 @@ function FormGroup({
       className="space-y-4 border-t border-gray-100 pt-6 first:border-t-0 first:pt-0"
     >
       <div>
-        <p id={id} className="font-semibold text-ink">
+        <p id={id} className="text-base font-semibold text-ink">
           {title}
         </p>
         {hint && <p className="mt-1 text-xs text-ink-soft">{hint}</p>}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SearchIcon } from "@/components/admin/icons";
 import { OrderCard, OrderRowActions, RiskTags } from "@/components/admin/order-card";
-import { Empty, PageHeader, StatusBadge } from "@/components/admin/ui";
+import { Empty, PageHeader, Pagination, StatusBadge, pageOf } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin-guard";
 import { orderCardInclude } from "@/lib/admin-orders";
 import { db } from "@/lib/db";
@@ -29,6 +29,7 @@ export default function OrdersPage({ searchParams }: PageProps<"/admin/don-hang"
 }
 
 const nowMs = () => Date.now();
+const PER_PAGE = 20;
 
 async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-hang">["searchParams"] }) {
   await requireAdmin();
@@ -38,27 +39,39 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
   const loi = typeof sp.loi === "string" ? sp.loi : null;
   const now = nowMs();
 
-  const [orders, counts] = await Promise.all([
-    db.order.findMany({
-      where: {
-        ...(status && { status }),
-        ...(q && {
-          OR: [
-            { code: { contains: q, mode: "insensitive" } },
-            { shipPhone: { contains: q } },
-            { shipName: { contains: q, mode: "insensitive" } },
-          ],
-        }),
-      },
-      // đơn mới: cũ nhất trước (gọi lần lượt); còn lại: mới nhất trước
-      orderBy: { createdAt: status === "NEW" ? "asc" : "desc" },
-      take: 200,
-      include: orderCardInclude,
+  const where = {
+    ...(status && { status }),
+    ...(q && {
+      OR: [
+        { code: { contains: q, mode: "insensitive" as const } },
+        { shipPhone: { contains: q } },
+        { shipName: { contains: q, mode: "insensitive" as const } },
+      ],
     }),
+  };
+  const [total, counts] = await Promise.all([
+    db.order.count({ where }),
     db.order.groupBy({ by: ["status"], _count: true }),
   ]);
+  const { page, pages, skip, take } = pageOf(sp.trang, total, PER_PAGE);
+  const orders = await db.order.findMany({
+    where,
+    // đơn mới: cũ nhất trước (gọi lần lượt); còn lại: mới nhất trước
+    orderBy: [{ createdAt: status === "NEW" ? "asc" : "desc" }, { id: "asc" }],
+    skip,
+    take,
+    include: orderCardInclude,
+  });
   const countOf = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
-  const back = `/admin/don-hang${status ? `?trang-thai=${status}` : ""}`;
+  const hrefFor = (n: number) => {
+    const p = new URLSearchParams();
+    if (status) p.set("trang-thai", status);
+    if (q) p.set("q", q);
+    if (n > 1) p.set("trang", String(n));
+    return `/admin/don-hang${p.size ? `?${p}` : ""}`;
+  };
+  // bấm nút xử lý nhanh xong thì quay về đúng trang đang xem
+  const back = hrefFor(page);
 
   return (
     <div className="mx-auto max-w-(--breakpoint-2xl)">
@@ -168,6 +181,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/don-ha
             </div>
           </>
         )}
+        <Pagination page={page} pages={pages} total={total} perPage={PER_PAGE} href={hrefFor} unit="đơn" />
       </section>
     </div>
   );
